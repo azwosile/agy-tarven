@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AGY Tavern</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      background: #0a0e18;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; padding: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    p, h1, h2, h3 { margin: 0; }
+
+    /* Scoped Prism Optical Glass Variables */
+    #app-shell {
+      --blur: 22px;
+      --sat: 175%;
+      --wp-blur: 0px;
+      --scrim: rgba(7, 10, 16, 0.28);
+      --grain-op: 0.032;
+
+      --base-rgb: 14, 16, 22;
+      --shade-rgb: 10, 12, 17;
+      --tint-rgb: 22, 25, 34;
+      --pop-rgb: 18, 20, 28;
+      --pt-rgb: 255, 255, 255;
+
+      --alpha-rail: 0.48;
+      --alpha-panel: 0.42;
+      --alpha-card: 0.50;
+      --alpha-bubble-ai: 0.46;
+      --alpha-bubble-user: 0.26;
+      --alpha-pop: 0.78;
+
+      --rim-hi: 0.44;
+      --rim-mid: 0.15;
+      --rim-lo: 0.23;
+      --sheen-op: 0.08;
+      --border-hair: rgba(255, 255, 255, 0.11);
+
+      --fg: #f2f4f8;
+      --fg-2: rgba(235, 240, 248, 0.78);
+      --fg-muted: rgba(218, 226, 240, 0.56);
+      --accent: #74a9f7;
+      --accent-rgb: 116, 169, 247;
+      --accent-fg: #0b1220;
+      --ok: #5ec296;
+      --warn: #e6b85c;
+      --err: #e06c75;
+
+      --r-island: 20px;
+      --r-card: 13px;
+      --r-ctl: 9px;
+      --gap: 10px;
+      --pad: 12px;
+      --prose-size: 14.5px;
+
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      min-height: 100vh;
+      overflow-x: clip;
+      color: var(--fg);
+      font-size: 14px;
+    }
+
+    #app-shell[data-polarity="light"] {
+      --base-rgb: 245, 248, 252;
+      --shade-rgb: 235, 241, 248;
+      --tint-rgb: 255, 255, 255;
+      --pop-rgb: 252, 254, 255;
+      --pt-rgb: 15, 23, 42;
+      --rim-hi: 0.92;
+      --rim-mid: 0.52;
+      --rim-lo: 0.68;
+      --sheen-op: 0.48;
+      --border-hair: rgba(15, 23, 42, 0.11);
+      --fg: #111827;
+      --fg-2: rgba(17, 24, 39, 0.76);
+      --fg-muted: rgba(30, 41, 59, 0.56);
+      --accent: #2563eb;
+      --accent-rgb: 37, 99, 235;
+      --accent-fg: #ffffff;
+      --ok: #059669;
+      --warn: #b45309;
+      --err: #be123c;
+    }
+
+    #app-shell[data-layout="flush"] {
+      --r-island: 0px;
+      --gap: 0px;
+      --pad: 0px;
+    }
+
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* Wallpaper Stage */
+    #wp-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    #wp-media-wrap {
+      position: absolute;
+      inset: 0;
+      filter: blur(var(--wp-blur));
+      transform: scale(1.04);
+    }
+    #wp-canvas, #wp-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    #wp-scrim {
+      position: absolute;
+      inset: 0;
+      background: var(--scrim);
+    }
+    #wp-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 66% 68% at 50% 48%, transparent 12%, rgba(0, 0, 0, 0.42) 100%);
+    }
+    #app-shell[data-polarity="light"] #wp-vignette {
+      background: radial-gradient(ellipse 66% 68% at 50% 48%, transparent 25%, rgba(220, 232, 246, 0.36) 100%);
+    }
+    .grain-layer {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: var(--grain-op);
+      mix-blend-mode: overlay;
+    }
+
+    /* Physical Optical Liquid Glass Surfaces */
+    .liquid-island, .liquid-card, .liquid-pop {
+      position: relative;
+      isolation: isolate;
+    }
+    .liquid-island::before, .liquid-card::before, .liquid-pop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        138deg,
+        rgba(255, 255, 255, var(--rim-hi)) 0%,
+        rgba(255, 255, 255, var(--rim-mid)) 34%,
+        rgba(255, 255, 255, 0.03) 62%,
+        rgba(255, 255, 255, var(--rim-lo)) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .liquid-island {
+      border-radius: var(--r-island);
+      background-color: rgba(var(--base-rgb), var(--alpha-panel));
+      background-image: linear-gradient(172deg, rgba(255, 255, 255, var(--sheen-op)) 0%, rgba(255, 255, 255, 0) 36%);
+      backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-hi) * 0.42)), 0 20px 48px -20px rgba(0, 0, 0, 0.56);
+    }
+    #app-shell[data-polarity="light"] .liquid-island {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 18px 42px -20px rgba(15, 23, 42, 0.18);
+    }
+    #app-shell[data-layout="flush"] .liquid-island {
+      box-shadow: none;
+      border-right: 1px solid var(--border-hair);
+    }
+    #app-shell[data-layout="flush"] .liquid-island::before { display: none; }
+
+    .liquid-rail {
+      background-color: rgba(var(--shade-rgb), var(--alpha-rail));
+    }
+
+    .liquid-card {
+      border-radius: var(--r-card);
+      background-color: rgba(var(--tint-rgb), var(--alpha-card));
+      background-image: linear-gradient(172deg, rgba(255, 255, 255, calc(var(--sheen-op) * 0.85)) 0%, rgba(255, 255, 255, 0) 42%);
+      backdrop-filter: blur(calc(var(--blur) * 0.72)) saturate(var(--sat));
+      -webkit-backdrop-filter: blur(calc(var(--blur) * 0.72)) saturate(var(--sat));
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.42);
+    }
+
+    .liquid-pop {
+      border-radius: var(--r-island);
+      background-color: rgba(var(--pop-rgb), var(--alpha-pop));
+      background-image: linear-gradient(172deg, rgba(255, 255, 255, var(--sheen-op)) 0%, rgba(255, 255, 255, 0) 34%);
+      backdrop-filter: blur(calc(var(--blur) + 8px)) saturate(calc(var(--sat) + 15%));
+      -webkit-backdrop-filter: blur(calc(var(--blur) + 8px)) saturate(calc(var(--sat) + 15%));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-hi) * 0.55)), 0 28px 64px -18px rgba(0, 0, 0, 0.68);
+    }
+
+    .well {
+      border-radius: var(--r-ctl);
+      background: rgba(var(--pt-rgb), 0.055);
+      border: 1px solid var(--border-hair);
+    }
+
+    .bubble-ai {
+      border-radius: 16px 16px 16px 6px;
+      background-color: rgba(var(--tint-rgb), var(--alpha-bubble-ai));
+      background-image: linear-gradient(172deg, rgba(255, 255, 255, calc(var(--sheen-op) * 0.7)) 0%, rgba(255, 255, 255, 0) 40%);
+      border: 1px solid var(--border-hair);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, calc(var(--rim-hi) * 0.35));
+      padding: 12px 15px;
+    }
+    .bubble-user {
+      border-radius: 16px 16px 6px 16px;
+      background-color: rgba(var(--accent-rgb), var(--alpha-bubble-user));
+      border: 1px solid rgba(var(--accent-rgb), 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      padding: 10px 14px;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 20px -10px rgba(var(--accent-rgb), 0.65);
+    }
+    .ring-active {
+      box-shadow: 0 0 0 1.5px var(--accent), 0 12px 28px -12px rgba(var(--accent-rgb), 0.35) !important;
+    }
+
+    /* Typography & Motion */
+    .fg-main { color: var(--fg); }
+    .fg-2 { color: var(--fg-2); }
+    .fg-muted { color: var(--fg-muted); }
+    .accent-txt { color: var(--accent); }
+    .story-prose {
+      font-size: var(--prose-size);
+      line-height: 1.78;
+      overflow-wrap: anywhere;
+      color: var(--fg-2);
+    }
+    .story-prose p + p { margin-top: 8px; }
+    .story-quote { color: var(--fg); font-weight: 500; }
+    .story-action { color: var(--fg-muted); font-style: italic; }
+
+    .m-ctl {
+      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 180ms cubic-bezier(0.22, 1.08, 0.36, 1),
+                  opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .m-ctl:active { transform: scale(0.97); }
+    .m-card { transition: transform 220ms cubic-bezier(0.22, 1.08, 0.36, 1), box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .m-card:hover { transform: translateY(-2px); }
+    .hover-fg:hover { color: var(--fg); }
+
+    /* Layout Structure */
+    #workbench {
+      position: relative;
+      z-index: 10;
+      padding: var(--pad);
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+    }
+    #rail-nav {
+      display: none;
+    }
+    #mob-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+    }
+    #main-views {
+      flex: 1;
+      min-width: 0;
+      padding-bottom: 84px;
+    }
+
+    /* Chat Split */
+    #chat-frame {
+      margin: 0 auto;
+      width: 100%;
+      transition: max-width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #chat-split {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      min-width: 0;
+    }
+    #chat-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #chat-side {
+      width: 100%;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+    .grid-cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-wp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-two-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-three-ctl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+
+    /* Mobile Floating Capsule Dock */
+    #mob-dock-wrap {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 30;
+      pointer-events: none;
+    }
+    #mob-dock {
+      pointer-events: auto;
+      border-radius: 9999px;
+      padding: 6px 8px;
+      max-width: 440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    /* Controls */
+    .desktop-only { display: none !important; }
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 9999px;
+    }
+    .pill-btn {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .ctl-btn {
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .txt-input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: var(--r-ctl);
+      background: rgba(var(--pt-rgb), 0.055);
+      border: 1px solid var(--border-hair);
+      font-size: 13px;
+      color: var(--fg);
+      outline: none;
+    }
+    .txt-input:focus { border-color: var(--accent); }
+
+    .sw-track {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      border-radius: 9999px;
+      background: rgba(var(--pt-rgb), 0.14);
+      border: 1px solid var(--border-hair);
+      flex-shrink: 0;
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+    .sw-track[data-on="true"] { background: var(--accent); border-color: transparent; }
+    .sw-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      transition: transform 180ms cubic-bezier(0.22, 1.08, 0.36, 1);
+    }
+    .sw-track[data-on="true"] .sw-thumb { transform: translateX(16px); }
+
+    input[type="range"].opt-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(var(--pt-rgb), 0.14);
+      outline: none;
+    }
+    input[type="range"].opt-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 2px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    /* Overlays & Drawers */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+    }
+    .overlay-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.42);
+    }
+    #quick-drawer { justify-content: flex-end; padding: 12px; }
+    #quick-drawer-panel {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 360px;
+      height: 100%;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-center {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translate(-50%, 8px);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    /* Desktop Breakpoints */
+    @media (min-width: 640px) {
+      .grid-cards { grid-template-columns: repeat(2, 1fr); }
+      .modal-center { align-items: center; }
+    }
+    @media (min-width: 1024px) {
+      .desktop-only { display: inline-flex !important; }
+      #workbench { flex-direction: row; align-items: flex-start; }
+      #mob-header, #mob-dock-wrap { display: none; }
+      #rail-nav {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        width: 72px;
+        flex-shrink: 0;
+        padding: 14px 8px;
+        position: sticky;
+        top: 12px;
+        min-height: calc(100vh - 24px);
+      }
+      #main-views { padding-bottom: 12px; }
+      #chat-main { min-height: calc(100vh - 24px); }
+      #chat-stream { max-height: calc(100vh - 172px); }
+      .grid-2 { grid-template-columns: 1.15fr 0.85fr; }
+      .grid-2-eq { grid-template-columns: 1fr 1fr; }
+      .grid-cards { grid-template-columns: repeat(3, 1fr); }
+      .grid-wp-wide { grid-template-columns: repeat(5, 1fr); }
+      #toast { bottom: 20px; }
+    }
+    @media (min-width: 1180px) {
+      #chat-split.wide-split { flex-direction: row; align-items: stretch; }
+      #chat-split.wide-split #chat-side { width: 316px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .m-ctl, .m-card, #chat-frame, .sw-track, .sw-thumb, #toast { transition: none !important; }
+      .m-card:hover, .m-ctl:active { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell" data-polarity="dark" data-layout="islands">
+
+    <!-- Wallpaper & Optical Veil Layer -->
+    <div id="wp-stage" aria-hidden="true">
+      <div id="wp-media-wrap">
+        <canvas id="wp-canvas"></canvas>
+        <img id="wp-img" src="" alt="" class="hidden" />
+      </div>
+      <div id="wp-scrim"></div>
+      <div id="wp-vignette"></div>
+      <div class="grain-layer"></div>
+    </div>
+
+    <!-- Main Workbench -->
+    <div id="workbench">
+
+      <!-- Desktop Floating Glass Rail -->
+      <aside id="rail-nav" class="liquid-island liquid-rail">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;">
+          <div class="btn-accent" style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;">T</div>
+          <nav style="display:flex;flex-direction:column;gap:6px;width:100%;" aria-label="主导航">
+            <button data-nav="chat" class="rail-btn m-ctl" style="width:100%;padding:9px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>对话</span>
+            </button>
+            <button data-nav="chars" class="rail-btn m-ctl" style="width:100%;padding:9px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+              <span>角色</span>
+            </button>
+            <button data-nav="lore" class="rail-btn m-ctl" style="width:100%;padding:9px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>世界书</span>
+            </button>
+            <button data-nav="preset" class="rail-btn m-ctl" style="width:100%;padding:9px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+              <span>预设</span>
+            </button>
+            <button data-nav="look" class="rail-btn m-ctl" style="width:100%;padding:9px 4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:500;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <span>外观</span>
+            </button>
+          </nav>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <span id="rail-sync-dot" title="已同步本地数据" style="width:8px;height:8px;border-radius:99px;background:var(--ok);"></span>
+          <button id="btn-rail-look" type="button" class="m-ctl well" style="width:38px;height:38px;border-radius:99px;display:flex;align-items:center;justify-content:center;" title="快速调整玻璃与壁纸">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Mobile Top Bar -->
+      <header id="mob-header" class="liquid-island">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <span class="btn-accent" style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;">T</span>
+          <span class="fg-main truncate" style="font-size:14px;font-weight:600;">AGY Tavern</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <div class="pill-group well">
+            <button data-mode="text" class="mode-btn pill-btn m-ctl">纯文本</button>
+            <button data-mode="stat" class="mode-btn pill-btn m-ctl">状态栏</button>
+          </div>
+          <button id="btn-mob-look" type="button" class="ctl-btn well m-ctl fg-2">壁纸</button>
+        </div>
+      </header>
+
+      <!-- Primary Views -->
+      <main id="main-views">
+
+        <!-- VIEW 1: CHAT -->
+        <section id="view-chat">
+          <div id="chat-frame">
+            <div id="chat-split" class="wide-split">
+              <!-- Center Chat Island -->
+              <div id="chat-main" class="liquid-island">
+                <div style="padding:12px 16px;border-bottom:1px solid var(--border-hair);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                    <div id="chat-avatar" style="width:36px;height:36px;border-radius:10px;overflow:hidden;border:1px solid var(--border-hair);flex-shrink:0;"></div>
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:baseline;gap:8px;min-width:0;">
+                        <h1 id="chat-title" class="fg-main truncate" style="font-size:14px;font-weight:600;">周砚</h1>
+                        <span id="chat-scene" class="fg-muted truncate" style="font-size:12px;"></span>
+                      </div>
+                      <div id="chat-sub" class="fg-muted truncate" style="font-size:12px;"></div>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <div class="pill-group well desktop-only" role="radiogroup" aria-label="显示模式">
+                      <button data-mode="text" class="mode-btn pill-btn m-ctl">纯文本</button>
+                      <button data-mode="stat" class="mode-btn pill-btn m-ctl">状态栏</button>
+                    </div>
+                    <button id="btn-refresh" type="button" class="ctl-btn well m-ctl fg-2 hover-fg" title="从磁盘重新读取最新对话与状态">刷新</button>
+                    <button id="btn-phone-sim" type="button" class="ctl-btn well m-ctl fg-2 hover-fg desktop-only">390px</button>
+                    <button id="btn-chat-look" type="button" class="ctl-btn well m-ctl fg-2 hover-fg desktop-only">壁纸</button>
+                  </div>
+                </div>
+
+                <!-- Message Stream -->
+                <div id="chat-stream" style="flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;"></div>
+
+                <!-- Composer Footer -->
+                <div style="padding:12px 14px;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:8px;">
+                  <div id="ooc-bar" class="hidden well" style="padding:6px 10px;display:flex;align-items:center;gap:8px;">
+                    <span class="fg-muted" style="font-size:12px;flex-shrink:0;">OOC</span>
+                    <input id="ooc-input" type="text" placeholder="附带给模型的后台说明" style="width:0;flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:12px;" />
+                  </div>
+                  <div class="liquid-card" style="padding:8px 10px;display:flex;align-items:center;gap:6px;min-width:0;">
+                    <button id="btn-ooc" type="button" class="m-ctl well fg-muted hover-fg" style="padding:5px 8px;font-size:12px;flex-shrink:0;">OOC</button>
+                    <input id="composer-input" type="text" placeholder="输入内容，可复制到 Antigravity 聊天框或直接记录" style="width:0;flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:13.5px;" />
+                    <button id="btn-copy-msg" type="button" class="m-ctl well fg-2 hover-fg" style="padding:6px 10px;font-size:12px;flex-shrink:0;">复制</button>
+                    <button id="btn-record-user" type="button" class="m-ctl btn-accent" style="padding:6px 12px;border-radius:9px;font-size:12px;font-weight:500;flex-shrink:0;">记录</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Portrait & Status Island -->
+              <aside id="chat-side" class="liquid-island">
+                <div style="position:relative;width:100%;height:300px;overflow:hidden;border-bottom:1px solid var(--border-hair);">
+                  <div id="side-portrait" style="width:100%;height:100%;"></div>
+                  <div style="position:absolute;left:0;right:0;bottom:0;padding:14px;background:linear-gradient(180deg,transparent 0%,rgba(8,10,16,0.8) 100%);display:flex;align-items:flex-end;justify-content:space-between;gap:8px;">
+                    <div style="min-width:0;">
+                      <div id="side-name" class="truncate" style="font-size:15px;font-weight:600;color:#fff;"></div>
+                      <div id="side-role" class="truncate" style="font-size:12px;color:rgba(255,255,255,0.78);margin-top:2px;"></div>
+                    </div>
+                    <span id="side-turns" class="tabular" style="font-size:12px;color:rgba(255,255,255,0.72);flex-shrink:0;"></span>
+                  </div>
+                </div>
+
+                <div style="padding:14px;display:flex;flex-direction:column;gap:14px;flex:1;">
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                      <span class="fg-muted" style="font-size:12px;font-weight:500;">可选回应</span>
+                      <button id="btn-render-stage" type="button" class="m-ctl accent-txt" style="font-size:12px;">导出舞台卡</button>
+                    </div>
+                    <div id="side-sugs" style="display:flex;flex-direction:column;gap:6px;"></div>
+                  </div>
+
+                  <div id="side-stats" class="hidden" style="padding-top:12px;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;">
+                      <span class="fg-muted" style="font-weight:500;">状态记录</span>
+                      <span class="fg-muted">脚本计算</span>
+                    </div>
+                    <div id="stat-bars" style="display:flex;flex-direction:column;gap:10px;"></div>
+                    <div class="grid-two-ctl" style="padding-top:10px;border-top:1px solid var(--border-hair);">
+                      <div>
+                        <div class="fg-muted" style="font-size:12px;margin-bottom:4px;">物品</div>
+                        <ul id="stat-inv" class="fg-2" style="font-size:12px;display:flex;flex-direction:column;gap:4px;"></ul>
+                      </div>
+                      <div>
+                        <div class="fg-muted" style="font-size:12px;margin-bottom:4px;">线索</div>
+                        <ul id="stat-clues" class="fg-2" style="font-size:12px;display:flex;flex-direction:column;gap:4px;"></ul>
+                      </div>
+                    </div>
+                    <div style="padding-top:10px;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:8px;">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <select id="dice-select" class="well" style="padding:5px 8px;font-size:12px;outline:none;">
+                          <option value="观察|3" style="color:#111;">观察 (+3)</option>
+                          <option value="交涉|2" style="color:#111;">交涉 (+2)</option>
+                          <option value="机械|4" style="color:#111;">机械 (+4)</option>
+                          <option value="体力|1" style="color:#111;">体力 (+1)</option>
+                        </select>
+                        <button id="btn-roll-d20" type="button" class="m-ctl btn-accent" style="padding:5px 12px;border-radius:8px;font-size:12px;font-weight:500;">d20 检定</button>
+                      </div>
+                      <div id="dice-out" class="fg-muted tabular" style="font-size:12px;">基准难度 DC 14</div>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: CHARACTERS -->
+        <section id="view-chars" class="hidden">
+          <div class="liquid-island" style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <h1 class="fg-main" style="font-size:17px;font-weight:600;">角色列表</h1>
+                <p class="fg-muted" style="font-size:12px;margin-top:3px;">支持 SillyTavern V1/V2/V3 PNG 与 JSON 导入，自动保存原图与内嵌世界书。</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="pill-group well">
+                  <button id="room-solo" type="button" class="pill-btn m-ctl">单人</button>
+                  <button id="room-group" type="button" class="pill-btn m-ctl">群聊</button>
+                </div>
+                <button id="btn-open-import" type="button" class="ctl-btn btn-accent m-ctl">导入 / 新建</button>
+              </div>
+            </div>
+
+            <!-- Persona Selector -->
+            <div class="well" style="padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <div style="min-width:0;flex:1;">
+                <div class="fg-main" style="font-size:12px;font-weight:500;">用户身份（Persona）</div>
+                <div id="persona-desc" class="fg-muted truncate" style="font-size:12px;margin-top:2px;"></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <div id="persona-list" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+                <button id="btn-add-persona" type="button" class="pill-btn well m-ctl fg-2 hover-fg">+ 新增</button>
+              </div>
+            </div>
+
+            <!-- Group Bar -->
+            <div id="group-bar" class="hidden well" style="padding:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <div id="group-info" class="fg-main" style="font-size:12px;"></div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <select id="group-policy" class="well" style="padding:5px 10px;font-size:12px;outline:none;">
+                  <option value="auto" style="color:#111;">自动决定发言人</option>
+                  <option value="order" style="color:#111;">按序轮流</option>
+                  <option value="mention" style="color:#111;">仅点名响应</option>
+                </select>
+                <button id="btn-go-group" type="button" class="ctl-btn btn-accent m-ctl">进入对话</button>
+              </div>
+            </div>
+
+            <div id="char-grid" class="grid-cards"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: WORLDBOOK & MEMORY -->
+        <section id="view-lore" class="hidden">
+          <div class="grid-2">
+            <div class="liquid-island" style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+                <div>
+                  <h1 class="fg-main" style="font-size:17px;font-weight:600;">世界书</h1>
+                  <p class="fg-muted" style="font-size:12px;margin-top:3px;">常驻条目每轮注入，关键词条目在文本命中时注入。</p>
+                </div>
+                <button id="btn-add-lore" type="button" class="ctl-btn btn-accent m-ctl">新增条目</button>
+              </div>
+
+              <div class="well" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                  <label for="lore-test" class="fg-2" style="font-weight:500;">触发测试</label>
+                  <span id="lore-stat" class="fg-muted tabular"></span>
+                </div>
+                <input id="lore-test" type="text" class="txt-input" value="帮我看看这台胶片机快门，另外三号泊位昨晚的提单号核对好了吗？" />
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="fg-muted" style="font-size:12px;font-weight:500;">常驻条目</div>
+                <div id="lore-always" class="well" style="overflow:hidden;"></div>
+              </div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="fg-muted" style="font-size:12px;font-weight:500;">关键词触发</div>
+                <div id="lore-kw" class="well" style="overflow:hidden;"></div>
+              </div>
+
+              <details class="well">
+                <summary style="padding:10px 12px;font-size:12px;cursor:pointer;display:flex;justify-content:space-between;" class="fg-muted hover-fg">
+                  <span>高级参数</span>
+                  <span id="adv-readout" class="tabular"></span>
+                </summary>
+                <div class="grid-three-ctl" style="padding:12px;border-top:1px solid var(--border-hair);gap:12px;">
+                  <label style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;"><span class="fg-muted">扫描轮数</span><span id="adv-d-val" class="tabular"></span></div>
+                    <input id="adv-d" type="range" min="1" max="12" value="4" class="opt-range" />
+                  </label>
+                  <label style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;justify-content:space-between;font-size:12px;"><span class="fg-muted">预算占比</span><span id="adv-b-val" class="tabular"></span></div>
+                    <input id="adv-b" type="range" min="5" max="45" step="5" value="20" class="opt-range" />
+                  </label>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span class="fg-muted" style="font-size:12px;">递归触发</span>
+                    <button id="adv-rec" type="button" role="switch" class="sw-track" data-on="true"><span class="sw-thumb"></span></button>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="liquid-island" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <h2 class="fg-main" style="font-size:16px;font-weight:600;">长期记忆</h2>
+                <p class="fg-muted" style="font-size:12px;margin-top:3px;">固定后的条目会在长对话压缩上下文时优先保留。</p>
+              </div>
+              <div id="mem-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+              <div style="padding-top:10px;border-top:1px solid var(--border-hair);display:flex;gap:8px;">
+                <input id="mem-input" type="text" class="txt-input" placeholder="添加需保留的事实记录" />
+                <button id="btn-mem-add" type="button" class="m-ctl btn-accent" style="padding:0 14px;border-radius:9px;font-size:12px;font-weight:500;flex-shrink:0;">添加</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PRESETS & BRANCHES -->
+        <section id="view-preset" class="hidden">
+          <div class="grid-2 grid-2-eq">
+            <div class="liquid-island" style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+              <div>
+                <h1 class="fg-main" style="font-size:17px;font-weight:600;">输出预设</h1>
+                <p class="fg-muted" style="font-size:12px;margin-top:3px;">保存后立即写入 data/config.json，下轮对话生效。</p>
+              </div>
+              <div id="preset-grid" class="grid-two-ctl"></div>
+              <div class="grid-two-ctl" style="padding-top:12px;border-top:1px solid var(--border-hair);gap:12px;">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <span class="fg-muted" style="font-size:12px;">回复篇幅</span>
+                  <div class="grid-three-ctl well" style="padding:2px;">
+                    <button data-len="short" class="len-b m-ctl" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">短</button>
+                    <button data-len="medium" class="len-b m-ctl" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">中</button>
+                    <button data-len="long" class="len-b m-ctl" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">长</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <span class="fg-muted" style="font-size:12px;">人称</span>
+                  <div class="grid-three-ctl well" style="padding:2px;">
+                    <button data-pov="second" class="pov-b m-ctl" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">你</button>
+                    <button data-pov="third" class="pov-b m-ctl" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">名字</button>
+                    <button data-pov="first" class="pov-b m-ctl" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">我</button>
+                  </div>
+                </div>
+              </div>
+              <div style="padding-top:12px;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:6px;">
+                <label for="an-input" class="fg-2" style="font-size:12px;font-weight:500;">导演备忘（Author's Note）</label>
+                <textarea id="an-input" rows="2" class="txt-input" style="resize:vertical;"></textarea>
+              </div>
+              <div style="padding-top:12px;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:10px;">
+                <span class="fg-muted" style="font-size:12px;font-weight:500;">排版与约束</span>
+                <div id="fmt-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
+            </div>
+
+            <div class="liquid-island" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                <div>
+                  <h2 class="fg-main" style="font-size:16px;font-weight:600;">分支与存档</h2>
+                  <p id="git-status-line" class="fg-muted" style="font-size:12px;margin-top:3px;"></p>
+                </div>
+                <span id="br-cur-label" class="fg-muted tabular" style="font-size:12px;"></span>
+              </div>
+              <div id="br-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+              <div style="padding-top:12px;border-top:1px solid var(--border-hair);display:flex;flex-direction:column;gap:10px;">
+                <div id="br-detail" class="fg-2" style="font-size:12px;line-height:1.6;"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="btn-br-checkout" type="button" class="ctl-btn btn-accent m-ctl">回档至此</button>
+                  <button id="btn-br-fork" type="button" class="ctl-btn well m-ctl fg-main">创建平行分支</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: APPEARANCE & WALLPAPER -->
+        <section id="view-look" class="hidden">
+          <div class="liquid-island" style="padding:18px;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <h1 class="fg-main" style="font-size:17px;font-weight:600;">外观与壁纸</h1>
+                <p class="fg-muted" style="font-size:12px;margin-top:3px;">修改后自动保存到本地配置文件，上传壁纸会持久化到 data/wallpapers/。</p>
+              </div>
+              <button id="btn-reset-optics" type="button" class="ctl-btn well m-ctl fg-2 hover-fg">恢复默认</button>
+            </div>
+            <div id="look-inline" class="grid-2"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Floating Capsule Dock -->
+    <div id="mob-dock-wrap">
+      <nav id="mob-dock" class="liquid-pop" aria-label="移动端导航">
+        <button data-nav="chat" class="mob-btn m-ctl" style="padding:7px 2px;border-radius:99px;font-size:12px;font-weight:500;">对话</button>
+        <button data-nav="chars" class="mob-btn m-ctl" style="padding:7px 2px;border-radius:99px;font-size:12px;font-weight:500;">角色</button>
+        <button data-nav="lore" class="mob-btn m-ctl" style="padding:7px 2px;border-radius:99px;font-size:12px;font-weight:500;">世界书</button>
+        <button data-nav="preset" class="mob-btn m-ctl" style="padding:7px 2px;border-radius:99px;font-size:12px;font-weight:500;">预设</button>
+        <button data-nav="look" class="mob-btn m-ctl" style="padding:7px 2px;border-radius:99px;font-size:12px;font-weight:500;">外观</button>
+      </nav>
+    </div>
+
+    <!-- Slide-over Appearance Drawer -->
+    <div id="quick-drawer" class="hidden overlay">
+      <div id="quick-drawer-bg" class="overlay-bg"></div>
+      <aside id="quick-drawer-panel" class="liquid-pop">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border-hair);margin-bottom:14px;">
+          <span class="fg-main" style="font-size:14px;font-weight:600;">玻璃与壁纸</span>
+          <button id="btn-close-drawer" type="button" class="ctl-btn well m-ctl fg-2 hover-fg">关闭</button>
+        </div>
+        <div id="look-drawer" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </aside>
+    </div>
+
+    <!-- Import / New Character Modal -->
+    <div id="import-modal" class="hidden overlay modal-center">
+      <div id="import-bg" class="overlay-bg"></div>
+      <div class="modal-card liquid-pop" style="display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h2 class="fg-main" style="font-size:15px;font-weight:600;">导入或新建角色</h2>
+          <button id="btn-close-import" type="button" class="ctl-btn well m-ctl fg-2 hover-fg">关闭</button>
+        </div>
+        <div class="grid-two-ctl well" style="padding:3px;border-radius:99px;">
+          <button id="imp-tab-file" type="button" class="pill-btn m-ctl">导入 PNG / JSON</button>
+          <button id="imp-tab-new" type="button" class="pill-btn m-ctl">新建角色</button>
+        </div>
+        <div id="imp-panel-file" style="display:flex;flex-direction:column;gap:10px;">
+          <label for="st-file" class="well" style="padding:20px;text-align:center;cursor:pointer;border-style:dashed;display:block;">
+            <input id="st-file" type="file" accept=".png,.json,image/png,application/json" class="sr-only" />
+            <div class="fg-main" style="font-size:13px;font-weight:500;">选择 SillyTavern PNG 或 JSON 文件</div>
+            <div class="fg-muted" style="font-size:12px;margin-top:4px;">解析 chara / ccv3 数据块并保存到 data/cards/</div>
+          </label>
+          <div id="st-preview" class="hidden well" style="padding:12px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <img id="st-thumb" src="" alt="" class="hidden" style="width:48px;height:48px;border-radius:9px;object-fit:cover;border:1px solid var(--border-hair);flex-shrink:0;" />
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <span id="st-name" class="fg-main truncate" style="font-size:13px;font-weight:600;"></span>
+                  <span id="st-spec" style="font-size:12px;color:var(--ok);flex-shrink:0;"></span>
+                </div>
+                <p id="st-desc" class="fg-muted line-clamp-2" style="font-size:12px;margin-top:3px;"></p>
+              </div>
+            </div>
+            <div id="st-book" class="fg-muted" style="font-size:12px;"></div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button id="btn-imp-ok" type="button" class="ctl-btn btn-accent m-ctl">确认导入</button>
+            </div>
+          </div>
+        </div>
+        <div id="imp-panel-new" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <input id="new-c-name" type="text" class="txt-input" placeholder="角色名称" />
+          <input id="new-c-role" type="text" class="txt-input" placeholder="职业或身份简述" />
+          <textarea id="new-c-bio" rows="3" class="txt-input" placeholder="基本设定与说话方式"></textarea>
+          <div style="display:flex;justify-content:flex-end;">
+            <button id="btn-new-ok" type="button" class="ctl-btn btn-accent m-ctl">保存角色</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lore Entry Modal -->
+    <div id="lore-modal" class="hidden overlay modal-center">
+      <div id="lore-bg" class="overlay-bg"></div>
+      <div class="modal-card liquid-pop" style="max-width:440px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h2 id="lm-head" class="fg-main" style="font-size:15px;font-weight:600;">新增条目</h2>
+          <button id="btn-close-lore" type="button" class="ctl-btn well m-ctl fg-2 hover-fg">关闭</button>
+        </div>
+        <input id="lm-title" type="text" class="txt-input" placeholder="条目标题" />
+        <div class="grid-two-ctl well" style="padding:3px;border-radius:99px;">
+          <button id="lm-kw-btn" type="button" class="pill-btn m-ctl">关键词触发</button>
+          <button id="lm-al-btn" type="button" class="pill-btn m-ctl">常驻条目</button>
+        </div>
+        <input id="lm-kws" type="text" class="txt-input" placeholder="触发关键词，逗号分隔" />
+        <textarea id="lm-body" rows="3" class="txt-input" placeholder="条目正文"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button id="btn-lm-del" type="button" class="hidden ctl-btn well m-ctl" style="color:var(--err);">删除</button>
+          <button id="btn-lm-save" type="button" class="ctl-btn btn-accent m-ctl" style="margin-left:auto;">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persona Modal -->
+    <div id="persona-modal" class="hidden overlay modal-center">
+      <div id="persona-bg" class="overlay-bg"></div>
+      <div class="modal-card liquid-pop" style="max-width:420px;display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h2 class="fg-main" style="font-size:15px;font-weight:600;">新增用户身份</h2>
+          <button id="btn-close-persona" type="button" class="ctl-btn well m-ctl fg-2 hover-fg">关闭</button>
+        </div>
+        <input id="pm-name" type="text" class="txt-input" placeholder="身份名称，例如：夜班编辑" />
+        <textarea id="pm-desc" rows="2" class="txt-input" placeholder="简短背景描述"></textarea>
+        <div style="display:flex;justify-content:flex-end;">
+          <button id="btn-pm-save" type="button" class="ctl-btn btn-accent m-ctl">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast">
+      <div id="toast-msg" class="liquid-pop fg-main" style="padding:7px 14px;border-radius:99px;font-size:12px;white-space:nowrap;"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const CSRF = '__AGY_TAVERN_CSRF__';
+
+      const WALLPAPERS = [
+        { id: 'obsidian', name: '深蓝折光', polarity: 'dark',  preview: 'linear-gradient(135deg,#080d18,#1a3b69,#4e7fb8)', seed: 1.1, bg0:[0.024,0.032,0.052], bg1:[0.055,0.078,0.125], f1:[0.16,0.34,0.62], f2:[0.09,0.28,0.42], rim:[0.48,0.68,0.94], spec:[0.84,0.91,1.00], accent:'#74a9f7' },
+        { id: 'daylight', name: '晨光冰晶', polarity: 'light', preview: 'linear-gradient(135deg,#eef5fd,#b7d5f5,#8fd4df)', seed: 2.7, bg0:[0.92,0.95,0.99], bg1:[0.80,0.88,0.96], f1:[0.28,0.56,0.92], f2:[0.26,0.72,0.78], rim:[0.46,0.54,0.88], spec:[1.0,1.0,1.0], accent:'#2563eb' },
+        { id: 'warm',     name: '暖木琥珀', polarity: 'dark',  preview: 'linear-gradient(135deg,#120e0c,#422918,#8a5a36)', seed: 3.6, bg0:[0.038,0.032,0.028], bg1:[0.082,0.065,0.055], f1:[0.46,0.28,0.16], f2:[0.24,0.19,0.18], rim:[0.74,0.52,0.34], spec:[0.96,0.88,0.78], accent:'#e09a64' },
+        { id: 'harbor',   name: '灰青微光', polarity: 'dark',  preview: 'linear-gradient(135deg,#091214,#184244,#4c8682)', seed: 5.8, bg0:[0.024,0.044,0.048], bg1:[0.052,0.098,0.106], f1:[0.11,0.38,0.38], f2:[0.13,0.25,0.38], rim:[0.42,0.72,0.70], spec:[0.85,0.96,0.95], accent:'#64c2b8' },
+        { id: 'follow',   name: '当前角色图', polarity: 'dark', preview: 'linear-gradient(135deg,#2a231c,#544434,#997e61)', accent:'#dca168' }
+      ];
+
+      const GLASS_PRESETS = [
+        { id: 'liquid',  name: '液态高光', polarity: 'dark',  blur: 22, alpha: 42, rim: 44, sat: 185, grain: 3, scrim: 28, wpBlur: 0 },
+        { id: 'frosted', name: '标准毛玻璃', polarity: 'dark', blur: 28, alpha: 58, rim: 26, sat: 155, grain: 5, scrim: 38, wpBlur: 4 },
+        { id: 'day',     name: '晨雾浅玻璃', polarity: 'light', blur: 24, alpha: 56, rim: 90, sat: 165, grain: 2, scrim: 12, wpBlur: 0, forceWp: 'daylight' },
+        { id: 'solid',   name: '低耗实色', polarity: 'dark',  blur: 0,  alpha: 86, rim: 14, sat: 100, grain: 0, scrim: 54, wpBlur: 8 }
+      ];
+
+      const SCHEMES = [
+        { id: 'slate',  name: '冷灰', dark: { base:'14,16,22', shade:'10,12,17', tint:'22,25,34', pop:'18,20,28' }, light: { base:'245,248,252', shade:'234,240,248', tint:'255,255,255', pop:'252,254,255' } },
+        { id: 'carbon', name: '暖炭', dark: { base:'20,19,18', shade:'14,13,12', tint:'29,27,25', pop:'24,22,20' }, light: { base:'247,244,238', shade:'236,231,222', tint:'255,253,249', pop:'253,251,247' } },
+        { id: 'nord',   name: '北境', dark: { base:'36,42,54', shade:'28,33,43', tint:'46,54,69', pop:'38,44,56' }, light: { base:'236,239,244', shade:'226,231,239', tint:'249,251,253', pop:'246,249,252' } },
+        { id: 'teal',   name: '深青', dark: { base:'13,22,25', shade:'9,16,19',  tint:'20,34,38', pop:'16,28,31' }, light: { base:'240,247,248', shade:'228,239,241', tint:'252,255,255', pop:'248,253,253' } }
+      ];
+
+      let serverState = null;
+      const ui = {
+        tab: 'chat',
+        phoneSim: false,
+        selBrId: null,
+        editingLoreId: null,
+        lmType: 'keyword',
+        pendingImport: null,
+        loreTestMatch: null,
+      };
+
+      // ---------- HTTP REST CLIENT ----------
+      async function api(path, { method = 'GET', body = null } = {}) {
+        const headers = {};
+        if (method !== 'GET' && method !== 'HEAD') {
+          headers['Content-Type'] = 'application/json';
+          headers['X-Tavern-CSRF'] = CSRF;
+        }
+        const dot = document.getElementById('rail-sync-dot');
+        if (dot) dot.style.background = 'var(--warn)';
+        try {
+          const resp = await fetch(path, {
+            method,
+            headers,
+            body: body ? JSON.stringify(body) : undefined,
+          });
+          const data = await resp.json();
+          if (!resp.ok || data.ok === false) throw new Error(data.error || `HTTP ${resp.status}`);
+          if (dot) dot.style.background = 'var(--ok)';
+          return data;
+        } catch (err) {
+          if (dot) dot.style.background = 'var(--err)';
+          throw err;
+        }
+      }
+
+      let configTimer = null;
+      let pendingConfigPatch = {};
+      function queueConfigSave(patch) {
+        pendingConfigPatch = mergeDeep(pendingConfigPatch, patch);
+        clearTimeout(configTimer);
+        configTimer = setTimeout(async () => {
+          const payload = pendingConfigPatch;
+          pendingConfigPatch = {};
+          try {
+            const res = await api('/api/config', { method: 'PUT', body: payload });
+            if (res.state) {
+              serverState = res.state;
+              renderAll({ skipOptics: true });
+            }
+          } catch (err) {
+            toast('保存失败：' + err.message);
+          }
+        }, 160);
+      }
+
+      function mergeDeep(a, b) {
+        const out = { ...a };
+        for (const [k, v] of Object.entries(b || {})) {
+          if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) {
+            out[k] = mergeDeep(out[k], v);
+          } else {
+            out[k] = v;
+          }
+        }
+        return out;
+      }
+
+      // ---------- HELPERS ----------
+      let toastTimer = null;
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        el.style.opacity = '1';
+        el.style.transform = 'translate(-50%, 0)';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translate(-50%, 8px)';
+        }, 2100);
+      }
+
+      async function copyText(text, msg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            toast(msg);
+            return;
+          }
+        } catch {}
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast(msg); } catch { toast('请手动复制'); }
+        document.body.removeChild(ta);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      function getCfg() { return serverState.config; }
+      function getChar() {
+        return serverState.characters.find(c => c.id === getCfg().activeCharId) || serverState.characters[0];
+      }
+      function getPersona() {
+        return serverState.personas.find(p => p.id === getCfg().personaId) || serverState.personas[0];
+      }
+
+      function makeEditorialCover(kind) {
+        if (kind === 'port') {
+          return `<svg viewBox="0 0 360 480" style="width:100%;height:100%;object-fit:cover;display:block;" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="cp1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f1c24"/><stop offset="100%" stop-color="#1e3540"/></linearGradient></defs>
+            <rect width="360" height="480" fill="url(#cp1)"/>
+            <g stroke="#9ec9d6" stroke-opacity="0.22" fill="none"><circle cx="220" cy="170" r="110"/><circle cx="220" cy="170" r="72"/><circle cx="220" cy="170" r="36"/><line x1="220" y1="45" x2="220" y2="295"/><line x1="95" y1="170" x2="345" y2="170"/></g>
+            <line x1="0" y1="330" x2="360" y2="330" stroke="#e0b67d" stroke-opacity="0.28"/>
+            <text x="24" y="54" fill="#d9e8ee" opacity="0.35" font-size="12" letter-spacing="2">BERTH 03 / LOGISTICS</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 360 480" style="width:100%;height:100%;object-fit:cover;display:block;" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="cs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141920"/><stop offset="100%" stop-color="#28313d"/></linearGradient></defs>
+          <rect width="360" height="480" fill="url(#cs1)"/>
+          <g stroke="#c4d6e8" stroke-opacity="0.22" fill="none" stroke-width="1.2"><path d="M-20 260 Q90 210 180 245 T380 215"/><path d="M-20 295 Q100 250 190 280 T380 255"/><path d="M-20 330 Q110 295 200 315 T380 298"/></g>
+          <text x="24" y="54" fill="#dce6f2" opacity="0.35" font-size="12" letter-spacing="2">4020M / METEO STATION</text>
+        </svg>`;
+      }
+
+      function renderCharVisual(ch) {
+        if (ch.portraitUrl) {
+          return `<img src="${ch.portraitUrl}" alt="${esc(ch.name)}" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;" />`;
+        }
+        return makeEditorialCover(ch.coverKind);
+      }
+
+      function formatMessage(text) {
+        const fmt = getCfg().fmt || {};
+        return String(text || '').split('\n').filter(Boolean).map(line => {
+          let h = esc(line);
+          if (fmt.italicAction) h = h.replace(/\*([^*]+)\*/g, '<span class="story-action">$1</span>');
+          else h = h.replace(/\*([^*]+)\*/g, '$1');
+          if (fmt.quoteColor) h = h.replace(/(“[^”]+”|「[^」]+」)/g, '<span class="story-quote">$1</span>');
+          return `<p>${h}</p>`;
+        }).join('');
+      }
+
+      // ---------- WALLPAPER SHADER ----------
+      const wpCanvas = document.getElementById('wp-canvas');
+      const wpCtx = wpCanvas.getContext('2d', { willReadFrequently: true });
+      const wpCache = new Map();
+
+      function aces(v) {
+        const res = (v * (2.51 * v + 0.03)) / (v * (2.43 * v + 0.59) + 0.14);
+        return res < 0 ? 0 : (res > 1 ? 1 : res);
+      }
+
+      function drawShaderWp(wp) {
+        const W = 520, H = 325;
+        wpCanvas.width = W; wpCanvas.height = H;
+        if (wpCache.has(wp.id)) { wpCtx.putImageData(wpCache.get(wp.id), 0, 0); return; }
+        const imgData = wpCtx.createImageData(W, H);
+        const d = imgData.data;
+        const isLight = wp.polarity === 'light';
+        const theta = 0.52 + wp.seed * 0.14;
+        const ct = Math.cos(theta), st = Math.sin(theta);
+        const aspect = H / W;
+        let idx = 0;
+        for (let py = 0; py < H; py++) {
+          const y = (py / (H - 1) * 2 - 1) * aspect;
+          for (let px = 0; px < W; px++) {
+            const x = px / (W - 1) * 2 - 1;
+            const xr = x * ct - y * st;
+            const yr = x * st + y * ct;
+            const w1 = yr - 0.22 * Math.sin(xr * 1.9 + wp.seed) - 0.06 * Math.cos(xr * 3.2 - wp.seed);
+            const w2 = yr + 0.26 * Math.cos(xr * 1.6 - wp.seed * 0.6) + 0.08 * Math.sin(xr * 2.8 + wp.seed);
+            const s1 = Math.exp(-Math.pow((w1 + 0.14) / 0.28, 2));
+            const s2 = Math.exp(-Math.pow((w2 - 0.16) / 0.34, 2));
+            const r1 = Math.exp(-Math.pow((w1 + 0.14) / 0.046, 2));
+            const r2 = Math.exp(-Math.pow((w2 - 0.16) / 0.056, 2));
+            const key = Math.max(0.15, Math.min(1, 0.55 + 0.45 * Math.sin(xr * 1.4 + wp.seed)));
+            const bgT = Math.max(0, Math.min(1, (x * 0.4 + y * 0.6 + 0.7) * 0.65));
+            let r = wp.bg0[0] * (1 - bgT) + wp.bg1[0] * bgT;
+            let g = wp.bg0[1] * (1 - bgT) + wp.bg1[1] * bgT;
+            let b = wp.bg0[2] * (1 - bgT) + wp.bg1[2] * bgT;
+            if (!isLight) {
+              const m1 = s1 * key * 0.64, m2 = s2 * (1.15 - 0.4 * key) * 0.56;
+              const mr = r1 * key * 0.32 + r2 * 0.24, ms = Math.pow(r1, 2.2) * key * 0.24 + Math.pow(r2, 2.2) * 0.16;
+              r = aces(r + wp.f1[0] * m1 + wp.f2[0] * m2 + wp.rim[0] * mr + wp.spec[0] * ms);
+              g = aces(g + wp.f1[1] * m1 + wp.f2[1] * m2 + wp.rim[1] * mr + wp.spec[1] * ms);
+              b = aces(b + wp.f1[2] * m1 + wp.f2[2] * m2 + wp.rim[2] * mr + wp.spec[2] * ms);
+              const vig = 1 - 0.22 * Math.min(1.4, x * x * 0.65 + y * y * 1.05);
+              r *= vig; g *= vig; b *= vig;
+            } else {
+              const m1 = s1 * 0.38, m2 = s2 * 0.34, me = r1 * 0.42 + r2 * 0.32;
+              r = r * (1 - m1) + wp.f1[0] * m1; g = g * (1 - m1) + wp.f1[1] * m1; b = b * (1 - m1) + wp.f1[2] * m1;
+              r = r * (1 - m2) + wp.f2[0] * m2; g = g * (1 - m2) + wp.f2[1] * m2; b = b * (1 - m2) + wp.f2[2] * m2;
+              r = r * (1 - me) + wp.spec[0] * me; g = g * (1 - me) + wp.spec[1] * me; b = b * (1 - me) + wp.spec[2] * me;
+            }
+            d[idx++] = Math.max(0, Math.min(255, Math.round(r * 255)));
+            d[idx++] = Math.max(0, Math.min(255, Math.round(g * 255)));
+            d[idx++] = Math.max(0, Math.min(255, Math.round(b * 255)));
+            d[idx++] = 255;
+          }
+        }
+        wpCache.set(wp.id, imgData);
+        wpCtx.putImageData(imgData, 0, 0);
+      }
+
+      function hexToRgbStr(hex) {
+        const c = String(hex || '#74a9f7').replace('#', '');
+        return `${parseInt(c.slice(0,2),16)||116}, ${parseInt(c.slice(2,4),16)||169}, ${parseInt(c.slice(4,6),16)||247}`;
+      }
+
+      function extractAccentFromImg(imgEl, isLight) {
+        try {
+          const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+          const g = c.getContext('2d'); g.drawImage(imgEl, 0, 0, 48, 48);
+          const data = g.getImageData(0, 0, 48, 48).data;
+          let best = -1, br = 116, bg = 169, bb = 247;
+          for (let i = 0; i < data.length; i += 16) {
+            const r = data[i], gr = data[i+1], b = data[i+2];
+            const max = Math.max(r, gr, b), min = Math.min(r, gr, b);
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const lum = (0.299 * r + 0.587 * gr + 0.114 * b) / 255;
+            if (lum < 0.15 || lum > 0.88) continue;
+            const score = sat * (1 - Math.abs(lum - 0.55));
+            if (score > best) { best = score; br = r; bg = gr; bb = b; }
+          }
+          if (!isLight) {
+            br = Math.min(242, Math.round(br * 0.7 + 75));
+            bg = Math.min(242, Math.round(bg * 0.7 + 75));
+            bb = Math.min(242, Math.round(bb * 0.7 + 75));
+          } else {
+            br = Math.round(br * 0.65); bg = Math.round(bg * 0.65); bb = Math.round(bb * 0.65);
+          }
+          return '#' + [br, bg, bb].map(n => n.toString(16).padStart(2, '0')).join('');
+        } catch {
+          return isLight ? '#2563eb' : '#74a9f7';
+        }
+      }
+
+      function applyOptics() {
+        const shell = document.getElementById('app-shell');
+        const op = getCfg().optics;
+        const isLight = op.polarity === 'light';
+        shell.dataset.polarity = op.polarity;
+        shell.dataset.layout = op.layout;
+
+        const scheme = (SCHEMES.find(s => s.id === op.scheme) || SCHEMES[0])[isLight ? 'light' : 'dark'];
+        shell.style.setProperty('--base-rgb', scheme.base);
+        shell.style.setProperty('--shade-rgb', scheme.shade);
+        shell.style.setProperty('--tint-rgb', scheme.tint);
+        shell.style.setProperty('--pop-rgb', scheme.pop);
+
+        const a = op.alpha / 100;
+        shell.style.setProperty('--blur', `${op.blur}px`);
+        shell.style.setProperty('--sat', `${op.sat}%`);
+        shell.style.setProperty('--wp-blur', `${op.wpBlur}px`);
+        shell.style.setProperty('--grain-op', (op.grain / 100).toFixed(3));
+        shell.style.setProperty('--alpha-panel', a.toFixed(2));
+        shell.style.setProperty('--alpha-rail', Math.min(0.92, a + 0.06).toFixed(2));
+        shell.style.setProperty('--alpha-card', Math.min(0.94, a + 0.08).toFixed(2));
+        shell.style.setProperty('--alpha-bubble-ai', Math.min(0.92, a + 0.04).toFixed(2));
+        shell.style.setProperty('--alpha-pop', Math.min(0.96, Math.max(0.74, a + 0.26)).toFixed(2));
+
+        const rim = op.rim / 100;
+        shell.style.setProperty('--rim-hi', rim.toFixed(2));
+        shell.style.setProperty('--rim-mid', (rim * 0.34).toFixed(2));
+        shell.style.setProperty('--rim-lo', (rim * 0.52).toFixed(2));
+        shell.style.setProperty('--sheen-op', (isLight ? Math.min(0.7, rim * 0.65) : Math.min(0.18, rim * 0.19)).toFixed(3));
+        shell.style.setProperty('--scrim', isLight ? `rgba(244,248,255,${(op.scrim/100).toFixed(2)})` : `rgba(6,9,15,${(op.scrim/100).toFixed(2)})`);
+        shell.style.setProperty('--prose-size', `${op.fontSize}px`);
+
+        const wpImg = document.getElementById('wp-img');
+        const ch = getChar();
+        if (op.customWpFile) {
+          wpImg.src = `/api/media/wallpapers/${encodeURIComponent(op.customWpFile)}`;
+          wpImg.classList.remove('hidden');
+          wpCanvas.classList.add('hidden');
+        } else if (op.wpId === 'follow' && ch?.portraitUrl) {
+          wpImg.src = ch.portraitUrl;
+          wpImg.classList.remove('hidden');
+          wpCanvas.classList.add('hidden');
+          if (op.autoAccent) op.accent = isLight ? '#9a5b32' : '#dca168';
+        } else {
+          const wp = WALLPAPERS.find(w => w.id === op.wpId && w.seed) || WALLPAPERS[0];
+          wpImg.classList.add('hidden');
+          wpCanvas.classList.remove('hidden');
+          drawShaderWp(wp);
+          if (op.autoAccent) op.accent = wp.accent;
+        }
+
+        shell.style.setProperty('--accent', op.accent);
+        shell.style.setProperty('--accent-rgb', hexToRgbStr(op.accent));
+        shell.style.setProperty('--accent-fg', isLight ? '#ffffff' : '#09111f');
+      }
+
+      // ---------- RENDERING ----------
+      function renderNav() {
+        document.querySelectorAll('.rail-btn').forEach(b => {
+          const on = b.dataset.nav === ui.tab;
+          b.className = 'rail-btn m-ctl ' + (on ? 'btn-accent' : 'fg-muted hover-fg');
+        });
+        document.querySelectorAll('.mob-btn').forEach(b => {
+          const on = b.dataset.nav === ui.tab;
+          b.className = 'mob-btn m-ctl ' + (on ? 'btn-accent' : 'fg-muted hover-fg');
+        });
+        ['chat', 'chars', 'lore', 'preset', 'look'].forEach(id => {
+          document.getElementById('view-' + id).classList.toggle('hidden', id !== ui.tab);
+        });
+      }
+
+      function renderModeButtons() {
+        document.querySelectorAll('.mode-btn').forEach(b => {
+          const on = b.dataset.mode === getCfg().playMode;
+          b.className = 'mode-btn pill-btn m-ctl ' + (on ? 'btn-accent' : 'fg-muted hover-fg');
+        });
+      }
+
+      function renderChat() {
+        const cfg = getCfg();
+        const ch = getChar();
+        const save = serverState.activeSave;
+        const persona = getPersona();
+        const isStat = cfg.playMode === 'stat';
+
+        const frame = document.getElementById('chat-frame');
+        const split = document.getElementById('chat-split');
+        const simBtn = document.getElementById('btn-phone-sim');
+        if (ui.phoneSim) {
+          frame.style.maxWidth = '390px';
+          split.classList.remove('wide-split');
+          simBtn.className = 'ctl-btn btn-accent m-ctl desktop-only';
+        } else {
+          frame.style.maxWidth = '100%';
+          split.classList.add('wide-split');
+          simBtn.className = 'ctl-btn well m-ctl fg-2 hover-fg desktop-only';
+        }
+
+        const isGroup = cfg.roomMode === 'group';
+        const gNames = serverState.characters.filter(c => (cfg.groupIds || []).includes(c.id)).map(c => c.name);
+        document.getElementById('chat-avatar').innerHTML = renderCharVisual(ch);
+        document.getElementById('chat-title').textContent = isGroup && gNames.length >= 2 ? gNames.join(' / ') : ch.name;
+        document.getElementById('chat-scene').textContent = save?.scene || ch.scene || '';
+        document.getElementById('chat-sub').textContent = `身份：${persona.name}`;
+
+        const msgs = save?.messages || [];
+        document.getElementById('chat-stream').innerHTML = msgs.map((m, idx) => {
+          if (m.role === 'user') {
+            return `
+              <div style="display:flex;justify-content:flex-end;">
+                <div class="bubble-user" style="max-width:85%;">
+                  <div class="fg-muted" style="font-size:11px;text-align:right;margin-bottom:3px;">${esc(persona.name)}</div>
+                  <div class="story-prose fg-main">${esc(m.text)}</div>
+                </div>
+              </div>`;
+          }
+          const swipes = Array.isArray(m.swipes) && m.swipes.length ? m.swipes : [''];
+          const sIdx = ((m.swipeIdx || 0) % swipes.length + swipes.length) % swipes.length;
+          const thinkHtml = cfg.fmt?.foldThink && m.think ? `
+            <details class="well" style="margin-bottom:8px;">
+              <summary class="fg-muted" style="padding:5px 10px;font-size:11px;cursor:pointer;">思考过程</summary>
+              <div class="fg-muted" style="padding:0 10px 8px;font-size:12px;line-height:1.6;">${esc(m.think)}</div>
+            </details>` : '';
+          return `
+            <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+              <div style="width:32px;height:32px;border-radius:9px;overflow:hidden;border:1px solid var(--border-hair);flex-shrink:0;margin-top:2px;">${renderCharVisual(ch)}</div>
+              <div style="flex:1;min-width:0;max-width:calc(100% - 44px);">
+                <div class="bubble-ai">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;">
+                    <span class="fg-2" style="font-size:12px;font-weight:500;">${esc(ch.name)}</span>
+                    ${swipes.length > 1 ? `
+                      <div class="fg-muted tabular" style="display:flex;align-items:center;gap:4px;font-size:11px;">
+                        <button type="button" data-sw-prev="${idx}" class="m-ctl hover-fg" style="padding:2px 4px;">◀</button>
+                        <span>${sIdx + 1}/${swipes.length}</span>
+                        <button type="button" data-sw-next="${idx}" class="m-ctl hover-fg" style="padding:2px 4px;">▶</button>
+                      </div>` : ''}
+                  </div>
+                  ${thinkHtml}
+                  <div class="story-prose">${formatMessage(swipes[sIdx])}</div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('side-portrait').innerHTML = renderCharVisual(ch);
+        document.getElementById('side-name').textContent = ch.name;
+        document.getElementById('side-role').textContent = ch.role;
+        document.getElementById('side-turns').textContent = `第 ${save?.turns || 1} 轮`;
+
+        document.getElementById('side-sugs').innerHTML = (ch.suggestions || []).map((s, i) => `
+          <button type="button" data-sug="${i}" class="m-ctl well fg-2 hover-fg" style="width:100%;text-align:left;padding:8px 10px;font-size:12px;line-height:1.5;">
+            ${esc(s)}
+          </button>`).join('');
+
+        document.getElementById('side-stats').classList.toggle('hidden', !isStat);
+        if (isStat && save) {
+          document.getElementById('stat-bars').innerHTML = (save.stats || []).map(st => `
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+                <span class="fg-2">${esc(st.label)}</span>
+                <span class="fg-muted tabular">${st.val}/${st.max}</span>
+              </div>
+              <div class="well" style="height:6px;border-radius:99px;overflow:hidden;">
+                <div style="height:100%;border-radius:99px;background:var(--accent);width:${Math.min(100, Math.round(st.val / st.max * 100))}%;"></div>
+              </div>
+            </div>`).join('');
+          document.getElementById('stat-inv').innerHTML = (save.inv || []).map(i => `<li>· ${esc(i)}</li>`).join('') || '<li>· 无</li>';
+          document.getElementById('stat-clues').innerHTML = (save.clues || []).map(i => `<li>· ${esc(i)}</li>`).join('') || '<li>· 无</li>';
+        }
+      }
+
+      function renderChars() {
+        const cfg = getCfg();
+        const isGroup = cfg.roomMode === 'group';
+        document.getElementById('room-solo').className = 'pill-btn m-ctl ' + (!isGroup ? 'btn-accent' : 'fg-muted');
+        document.getElementById('room-group').className = 'pill-btn m-ctl ' + (isGroup ? 'btn-accent' : 'fg-muted');
+        document.getElementById('group-bar').classList.toggle('hidden', !isGroup);
+        document.getElementById('group-policy').value = cfg.groupPolicy || 'auto';
+
+        const p = getPersona();
+        document.getElementById('persona-desc').textContent = p.desc;
+        document.getElementById('persona-list').innerHTML = serverState.personas.map(it => `
+          <button type="button" data-pick-p="${it.id}" class="pill-btn m-ctl ${it.id === cfg.personaId ? 'btn-accent' : 'well fg-muted hover-fg'}">${esc(it.name)}</button>`).join('');
+
+        const gIds = cfg.groupIds || [];
+        const gNames = serverState.characters.filter(c => gIds.includes(c.id)).map(c => c.name);
+        document.getElementById('group-info').textContent = gNames.length >= 2 ? `已选群聊成员：${gNames.join('、')}` : '请选择至少 2 名角色';
+
+        document.getElementById('char-grid').innerHTML = serverState.characters.map(ch => {
+          const sel = isGroup ? gIds.includes(ch.id) : ch.id === cfg.activeCharId;
+          return `
+            <article class="m-card liquid-card ${sel ? 'ring-active' : ''}" style="overflow:hidden;display:flex;flex-direction:column;">
+              <div style="position:relative;aspect-ratio:4/3;width:100%;overflow:hidden;border-bottom:1px solid var(--border-hair);">
+                ${renderCharVisual(ch)}
+                <div style="position:absolute;left:0;right:0;bottom:0;padding:12px;background:linear-gradient(180deg,transparent 0%,rgba(8,10,16,0.8) 100%);">
+                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
+                    <h2 style="font-size:14px;font-weight:600;color:#fff;">${esc(ch.name)}</h2>
+                    <span class="tabular" style="font-size:12px;color:rgba(255,255,255,0.72);">${ch.turns || 1} 轮</span>
+                  </div>
+                  <div style="font-size:12px;color:rgba(255,255,255,0.76);margin-top:2px;">${esc(ch.role)} · ${esc(ch.tag)}</div>
+                </div>
+              </div>
+              <div style="padding:12px 14px;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                <p class="fg-2 line-clamp-2" style="font-size:12px;line-height:1.6;">${esc(ch.bio)}</p>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border-hair);">
+                  <button type="button" data-sel-char="${ch.id}" class="m-ctl ${sel ? 'accent-txt' : 'fg-muted hover-fg'}" style="font-size:12px;font-weight:500;">
+                    ${isGroup ? (sel ? '移出群聊' : '加入群聊') : (sel ? '当前角色' : '设为当前')}
+                  </button>
+                  <button type="button" data-open-char="${ch.id}" class="ctl-btn m-ctl ${sel ? 'btn-accent' : 'well fg-main'}">进入对话</button>
+                </div>
+              </div>
+            </article>`;
+        }).join('');
+      }
+
+      function renderLore() {
+        const lb = serverState.lorebook;
+        const q = (document.getElementById('lore-test').value || '').toLowerCase();
+        const serverHitMap = new Map((ui.loreTestMatch?.entries || []).map(e => [e.id, e]));
+        let hits = 0, toks = 0;
+
+        const row = item => {
+          const hitObj = serverHitMap.get(item.id);
+          const localMatched = item.type === 'keyword' ? (item.kws || []).filter(k => k && q.includes(k.toLowerCase())) : [];
+          const act = hitObj ? true : (item.on && (item.type === 'always' || localMatched.length > 0));
+          if (act) { hits++; toks += item.tok; }
+          const st = !item.on ? '已关闭' : (hitObj ? hitObj.hitReason : (item.type === 'always' ? '常驻' : (localMatched.length ? `命中：${localMatched.join('、')}` : '未命中')));
+          return `
+            <div style="padding:12px 14px;border-bottom:1px solid var(--border-hair);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+                <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;">
+                  <span class="${item.on ? 'fg-main' : 'fg-muted'}" style="font-size:13px;font-weight:600;${item.on ? '' : 'text-decoration:line-through;'}">${esc(item.title)}</span>
+                  <span style="font-size:12px;color:${act ? 'var(--ok)' : 'var(--fg-muted)'};">${esc(st)}</span>
+                  <span class="fg-muted tabular" style="font-size:11px;">${item.tok} tok</span>
+                </div>
+                ${item.type === 'keyword' ? `<div class="fg-muted" style="font-size:11px;">关键词：${(item.kws || []).map(esc).join('、')}</div>` : ''}
+                <p class="fg-2" style="font-size:12px;line-height:1.6;">${esc(item.body)}</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+                <button type="button" data-ed-lore="${item.id}" class="m-ctl fg-muted hover-fg" style="font-size:12px;">编辑</button>
+                <button type="button" data-tg-lore="${item.id}" role="switch" class="sw-track" data-on="${item.on}"><span class="sw-thumb"></span></button>
+              </div>
+            </div>`;
+        };
+
+        document.getElementById('lore-always').innerHTML = lb.entries.filter(i => i.type === 'always').map(row).join('') || '<div class="fg-muted" style="padding:12px;font-size:12px;">无常驻条目</div>';
+        document.getElementById('lore-kw').innerHTML = lb.entries.filter(i => i.type === 'keyword').map(row).join('') || '<div class="fg-muted" style="padding:12px;font-size:12px;">无关键词条目</div>';
+        document.getElementById('lore-stat').textContent = `注入 ${hits} 条 · 约 ${toks} tokens`;
+
+        document.getElementById('adv-d').value = lb.advanced.depth;
+        document.getElementById('adv-b').value = lb.advanced.budget;
+        document.getElementById('adv-d-val').textContent = lb.advanced.depth;
+        document.getElementById('adv-b-val').textContent = lb.advanced.budget + '%';
+        document.getElementById('adv-readout').textContent = `扫描 ${lb.advanced.depth} 轮 · 预算 ${lb.advanced.budget}%`;
+        document.getElementById('adv-rec').dataset.on = String(lb.advanced.recursive);
+
+        const mems = serverState.activeSave?.memories || [];
+        document.getElementById('mem-list').innerHTML = mems.map(m => `
+          <div class="well" style="padding:10px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div style="min-width:0;flex:1;">
+              <div class="${m.pin ? 'accent-txt' : 'fg-muted'}" style="font-size:11px;font-weight:500;">${esc(m.tag)}${m.pin ? ' · 固定' : ''}</div>
+              <div class="fg-2" style="font-size:12px;line-height:1.6;margin-top:3px;">${esc(m.text)}</div>
+            </div>
+            <button type="button" data-pin-m="${m.id}" class="pill-btn m-ctl ${m.pin ? 'btn-accent' : 'well fg-muted'}" style="font-size:11px;">${m.pin ? '已固定' : '固定'}</button>
+          </div>`).join('') || '<div class="fg-muted" style="font-size:12px;">暂无长期记忆记录</div>';
+      }
+
+      function renderPreset() {
+        const cfg = getCfg();
+        document.getElementById('preset-grid').innerHTML = serverState.presets.map(p => `
+          <button type="button" data-st-p="${p.id}" class="m-ctl well ${cfg.styleId === p.id ? 'ring-active' : ''}" style="text-align:left;padding:10px 12px;">
+            <div class="fg-main" style="font-size:13px;font-weight:600;">${esc(p.name)}</div>
+            <div class="fg-muted" style="font-size:11px;margin-top:3px;line-height:1.45;">${esc(p.desc)}</div>
+          </button>`).join('');
+        document.querySelectorAll('.len-b').forEach(b => { b.className = 'len-b m-ctl ' + (b.dataset.len === cfg.replyLen ? 'btn-accent' : 'fg-muted'); });
+        document.querySelectorAll('.pov-b').forEach(b => { b.className = 'pov-b m-ctl ' + (b.dataset.pov === cfg.pov ? 'btn-accent' : 'fg-muted'); });
+
+        const an = document.getElementById('an-input');
+        if (document.activeElement !== an) an.value = cfg.authorsNote || '';
+
+        const fDefs = [
+          { k:'quoteColor', t:'引号台词高亮' },
+          { k:'italicAction', t:'动作描写斜体显示' },
+          { k:'foldThink', t:'默认折叠思考过程' },
+          { k:'noGodmod', t:'禁止代写玩家言行' },
+          { k:'keepVoice', t:'保持角色原始口吻' }
+        ];
+        document.getElementById('fmt-list').innerHTML = fDefs.map(f => `
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="fg-2" style="font-size:12.5px;">${f.t}</span>
+            <button type="button" data-fmt="${f.k}" role="switch" class="sw-track" data-on="${Boolean(cfg.fmt?.[f.k])}"><span class="sw-thumb"></span></button>
+          </div>`).join('');
+
+        const git = serverState.git || {};
+        document.getElementById('git-status-line').textContent = git.available
+          ? `Git 已连接（分支 ${git.branch} · ${git.head}），每轮自动提交存档。`
+          : '当前为本地 JSON 快照存档；初始化 Git 仓库后可同步至 GitHub。';
+
+        const save = serverState.activeSave;
+        const branches = save?.branches || [];
+        const cur = branches.find(x => x.id === save?.activeBranchId) || branches[branches.length - 1];
+        if (!ui.selBrId || !branches.some(b => b.id === ui.selBrId)) ui.selBrId = cur?.id || null;
+        const sel = branches.find(x => x.id === ui.selBrId) || cur;
+
+        document.getElementById('br-cur-label').textContent = cur ? `当前：第 ${cur.turn} 轮 (${cur.br})` : '';
+        document.getElementById('br-list').innerHTML = branches.map(n => `
+          <div style="${n.br !== 'main' ? 'padding-left:20px;' : ''}">
+            <button type="button" data-br="${n.id}" class="m-ctl well ${n.id === sel?.id ? 'ring-active' : ''}" style="width:100%;text-align:left;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;">
+                <div class="fg-main truncate" style="font-size:12.5px;font-weight:500;">${esc(n.title)}</div>
+                <div class="fg-muted tabular" style="font-size:11px;margin-top:2px;">第 ${n.turn} 轮 · ${esc(n.br)} · ${esc(n.time)}</div>
+              </div>
+              ${n.id === cur?.id ? '<span class="accent-txt" style="font-size:11px;flex-shrink:0;">当前</span>' : ''}
+            </button>
+          </div>`).join('');
+        document.getElementById('br-detail').textContent = sel ? `${sel.title}：${sel.summary}` : '';
+      }
+
+      function buildLookHtml(isInline) {
+        const op = getCfg().optics;
+        const ch = getChar();
+        const wpCards = WALLPAPERS.map(w => {
+          const act = !op.customWpFile && op.wpId === w.id;
+          const bg = (w.id === 'follow' && ch?.portraitUrl)
+            ? `background-image:url(${ch.portraitUrl});background-size:cover;background-position:top;`
+            : `background:${w.preview};`;
+          return `
+            <button type="button" data-wp-pick="${w.id}" class="m-ctl ${act ? 'ring-active' : ''}" style="border-radius:11px;overflow:hidden;border:1px solid var(--border-hair);text-align:left;">
+              <div style="height:44px;width:100%;${bg}"></div>
+              <div class="fg-2 truncate" style="padding:4px;font-size:11px;text-align:center;">${w.name}</div>
+            </button>`;
+        }).join('');
+
+        const uploadedCards = (serverState.customWallpapers || []).map(cw => {
+          const act = op.customWpFile === cw.file;
+          return `
+            <button type="button" data-custom-wp="${esc(cw.file)}" class="m-ctl ${act ? 'ring-active' : ''}" style="border-radius:11px;overflow:hidden;border:1px solid var(--border-hair);text-align:left;">
+              <div style="height:44px;width:100%;background-image:url(${cw.url});background-size:cover;background-position:center;"></div>
+              <div class="fg-2 truncate" style="padding:4px;font-size:11px;text-align:center;">已上传</div>
+            </button>`;
+        }).join('');
+
+        const left = `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <span class="fg-muted" style="font-size:12px;font-weight:500;">玻璃材质</span>
+              <div class="grid-two-ctl">
+                ${GLASS_PRESETS.map(p => `
+                  <button type="button" data-gpreset="${p.id}" class="m-ctl well ${op.preset === p.id ? 'ring-active' : ''}" style="text-align:left;padding:9px 11px;">
+                    <div class="fg-main" style="font-size:12.5px;font-weight:500;">${p.name}</div>
+                  </button>`).join('')}
+              </div>
+            </div>
+
+            <div class="grid-two-ctl" style="gap:10px;">
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span class="fg-muted" style="font-size:12px;">布局</span>
+                <div class="grid-two-ctl well" style="padding:2px;gap:2px;">
+                  <button type="button" data-layout-pick="islands" class="m-ctl ${op.layout === 'islands' ? 'btn-accent' : 'fg-muted'}" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">浮岛</button>
+                  <button type="button" data-layout-pick="flush" class="m-ctl ${op.layout === 'flush' ? 'btn-accent' : 'fg-muted'}" style="padding:5px;border-radius:7px;font-size:12px;font-weight:500;">贴合</button>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;">
+                <span class="fg-muted" style="font-size:12px;">色彩基底</span>
+                <div class="grid-two-ctl" style="gap:4px;">
+                  ${SCHEMES.map(s => `<button type="button" data-scheme-pick="${s.id}" class="m-ctl well ${op.scheme === s.id ? 'ring-active fg-main' : 'fg-muted'}" style="padding:4px;font-size:12px;">${s.name}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border-hair);">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="fg-muted" style="font-size:12px;font-weight:500;">壁纸</span>
+                <label class="m-ctl accent-txt" style="font-size:12px;cursor:pointer;">
+                  上传本地图片
+                  <input type="file" accept="image/*" data-wp-upload="1" class="sr-only" />
+                </label>
+              </div>
+              <div class="${isInline ? 'grid-wp grid-wp-wide' : 'grid-wp'}">${wpCards}${uploadedCards}</div>
+            </div>
+          </div>`;
+
+        const sliders = [
+          { k:'blur', label:'背景模糊', min:0, max:36, step:1, unit:'px' },
+          { k:'alpha', label:'面板透明度', min:18, max:90, step:1, unit:'%' },
+          { k:'rim', label:'边缘高光', min:0, max:95, step:1, unit:'%' },
+          { k:'sat', label:'折射饱和度', min:100, max:220, step:5, unit:'%' },
+          { k:'grain', label:'磨砂纹理', min:0, max:12, step:1, unit:'%' },
+          { k:'wpBlur', label:'壁纸模糊', min:0, max:24, step:1, unit:'px' },
+          { k:'scrim', label:'背景压暗', min:0, max:72, step:1, unit:'%' },
+          { k:'fontSize', label:'正文字号', min:13, max:18, step:0.5, unit:'px' }
+        ];
+
+        const right = `
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="well" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div class="fg-main" style="font-size:12.5px;font-weight:500;">从壁纸自动提取强调色</div>
+                <div class="fg-muted" style="font-size:11px;margin-top:2px;">切换或上传壁纸时自动计算对比度</div>
+              </div>
+              <button type="button" data-auto-accent="1" role="switch" class="sw-track" data-on="${Boolean(op.autoAccent)}"><span class="sw-thumb"></span></button>
+            </div>
+            ${sliders.map(s => `
+              <label style="display:flex;flex-direction:column;gap:5px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;">
+                  <span class="fg-muted">${s.label}</span>
+                  <span class="fg-main tabular">${op[s.k]}${s.unit}</span>
+                </div>
+                <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${op[s.k]}" data-opt-slider="${s.k}" class="opt-range" />
+              </label>`).join('')}
+          </div>`;
+
+        return isInline ? `<div>${left}</div><div>${right}</div>` : `${left}<div style="padding-top:12px;border-top:1px solid var(--border-hair);">${right}</div>`;
+      }
+
+      function renderLook() {
+        document.getElementById('look-inline').innerHTML = buildLookHtml(true);
+        document.getElementById('look-drawer').innerHTML = buildLookHtml(false);
+      }
+
+      function renderAll({ skipOptics = false } = {}) {
+        if (!serverState) return;
+        if (!skipOptics) applyOptics();
+        renderNav();
+        renderModeButtons();
+        renderChat();
+        renderChars();
+        renderLore();
+        renderPreset();
+        renderLook();
+      }
+
+      // ---------- EVENT DELEGATION ----------
+      document.addEventListener('click', async e => {
+        if (!serverState) return;
+
+        const nav = e.target.closest('[data-nav]');
+        if (nav) { ui.tab = nav.dataset.nav; renderNav(); window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+
+        const mode = e.target.closest('[data-mode]');
+        if (mode) {
+          getCfg().playMode = mode.dataset.mode;
+          renderModeButtons(); renderChat();
+          queueConfigSave({ playMode: mode.dataset.mode });
+          return;
+        }
+
+        // Look Controls
+        const gp = e.target.closest('[data-gpreset]');
+        if (gp) {
+          const p = GLASS_PRESETS.find(x => x.id === gp.dataset.gpreset);
+          if (p) {
+            const patch = { preset: p.id, polarity: p.polarity, blur: p.blur, alpha: p.alpha, rim: p.rim, sat: p.sat, grain: p.grain, scrim: p.scrim, wpBlur: p.wpBlur };
+            if (p.forceWp) { patch.wpId = p.forceWp; patch.customWpFile = ''; }
+            else if (p.polarity === 'dark' && getCfg().optics.wpId === 'daylight') { patch.wpId = 'obsidian'; }
+            Object.assign(getCfg().optics, patch);
+            applyOptics(); renderLook();
+            queueConfigSave({ optics: getCfg().optics });
+          }
+          return;
+        }
+
+        const lay = e.target.closest('[data-layout-pick]');
+        if (lay) {
+          getCfg().optics.layout = lay.dataset.layoutPick;
+          applyOptics(); renderLook();
+          queueConfigSave({ optics: { layout: lay.dataset.layoutPick } });
+          return;
+        }
+
+        const sch = e.target.closest('[data-scheme-pick]');
+        if (sch) {
+          getCfg().optics.scheme = sch.dataset.schemePick;
+          applyOptics(); renderLook();
+          queueConfigSave({ optics: { scheme: sch.dataset.schemePick } });
+          return;
+        }
+
+        const wpPick = e.target.closest('[data-wp-pick]');
+        if (wpPick) {
+          const w = WALLPAPERS.find(x => x.id === wpPick.dataset.wpPick);
+          if (w) {
+            const op = getCfg().optics;
+            op.wpId = w.id; op.customWpFile = ''; op.polarity = w.polarity;
+            if (w.polarity === 'light') { op.preset = 'day'; op.alpha = 56; op.rim = 90; op.scrim = 12; }
+            else if (op.preset === 'day') { op.preset = 'liquid'; op.alpha = 42; op.rim = 44; op.scrim = 28; }
+            applyOptics(); renderLook();
+            queueConfigSave({ optics: op });
+          }
+          return;
+        }
+
+        const cwp = e.target.closest('[data-custom-wp]');
+        if (cwp) {
+          getCfg().optics.customWpFile = cwp.dataset.customWp;
+          applyOptics(); renderLook();
+          queueConfigSave({ optics: { customWpFile: cwp.dataset.customWp } });
+          return;
+        }
+
+        const aa = e.target.closest('[data-auto-accent]');
+        if (aa) {
+          getCfg().optics.autoAccent = !getCfg().optics.autoAccent;
+          applyOptics(); renderLook();
+          queueConfigSave({ optics: { autoAccent: getCfg().optics.autoAccent } });
+          return;
+        }
+
+        // Swipes
+        const sp = e.target.closest('[data-sw-prev]');
+        const sn = e.target.closest('[data-sw-next]');
+        if (sp || sn) {
+          const idx = Number(sp ? sp.dataset.swPrev : sn.dataset.swNext);
+          const delta = sp ? -1 : 1;
+          try {
+            const res = await api('/api/chat/swipe', { method: 'POST', body: { charId: getChar().id, messageIndex: idx, delta } });
+            serverState = res.state;
+            renderChat();
+          } catch (err) { toast(err.message); }
+          return;
+        }
+
+        const sug = e.target.closest('[data-sug]');
+        if (sug) {
+          document.getElementById('composer-input').value = (getChar().suggestions || [])[Number(sug.dataset.sug)] || '';
+          return;
+        }
+
+        // Persona
+        const pp = e.target.closest('[data-pick-p]');
+        if (pp) {
+          getCfg().personaId = pp.dataset.pickP;
+          renderChars(); renderChat();
+          queueConfigSave({ personaId: pp.dataset.pickP });
+          return;
+        }
+
+        // Character selection
+        const sc = e.target.closest('[data-sel-char]');
+        const oc = e.target.closest('[data-open-char]');
+        if (sc || oc) {
+          const cid = sc ? sc.dataset.selChar : oc.dataset.openChar;
+          if (getCfg().roomMode === 'group' && sc) {
+            const cur = getCfg().groupIds || [];
+            const next = cur.includes(cid) ? cur.filter(x => x !== cid) : [...cur, cid];
+            getCfg().groupIds = next;
+            renderChars(); renderChat();
+            queueConfigSave({ groupIds: next });
+            return;
+          }
+          const ch = serverState.characters.find(c => c.id === cid);
+          if (ch) {
+            try {
+              const res = await api('/api/config', { method: 'PUT', body: { activeCharId: ch.id, playMode: ch.defaultMode } });
+              serverState = res.state;
+              ui.selBrId = null;
+              if (oc) ui.tab = 'chat';
+              renderAll();
+            } catch (err) { toast(err.message); }
+          }
+          return;
+        }
+
+        // Lorebook
+        const tgl = e.target.closest('[data-tg-lore]');
+        if (tgl) {
+          try {
+            const res = await api('/api/lorebook/toggle', { method: 'POST', body: { id: tgl.dataset.tgLore } });
+            serverState = res.state;
+            await runLoreTest();
+            renderLore();
+          } catch (err) { toast(err.message); }
+          return;
+        }
+        const edl = e.target.closest('[data-ed-lore]');
+        if (edl) {
+          const it = serverState.lorebook.entries.find(x => x.id === edl.dataset.edLore);
+          if (it) openLoreModal(it);
+          return;
+        }
+
+        // Memories
+        const pm = e.target.closest('[data-pin-m]');
+        if (pm) {
+          try {
+            const res = await api('/api/memories/toggle', { method: 'POST', body: { id: pm.dataset.pinM } });
+            serverState = res.state;
+            renderLore();
+          } catch (err) { toast(err.message); }
+          return;
+        }
+
+        // Presets & Branches
+        const stp = e.target.closest('[data-st-p]');
+        if (stp) { getCfg().styleId = stp.dataset.stP; renderPreset(); queueConfigSave({ styleId: stp.dataset.stP }); return; }
+        const lb = e.target.closest('[data-len]');
+        if (lb) { getCfg().replyLen = lb.dataset.len; renderPreset(); queueConfigSave({ replyLen: lb.dataset.len }); return; }
+        const pb = e.target.closest('[data-pov]');
+        if (pb) { getCfg().pov = pb.dataset.pov; renderPreset(); queueConfigSave({ pov: pb.dataset.pov }); return; }
+        const fb = e.target.closest('[data-fmt]');
+        if (fb) {
+          const k = fb.dataset.fmt;
+          getCfg().fmt[k] = !getCfg().fmt[k];
+          renderPreset(); renderChat();
+          queueConfigSave({ fmt: { [k]: getCfg().fmt[k] } });
+          return;
+        }
+        const br = e.target.closest('[data-br]');
+        if (br) { ui.selBrId = br.dataset.br; renderPreset(); return; }
+      });
+
+      // Live Sliders & File Uploads
+      document.addEventListener('input', e => {
+        if (!serverState) return;
+        const sl = e.target.closest('[data-opt-slider]');
+        if (sl) {
+          const k = sl.dataset.optSlider;
+          getCfg().optics[k] = Number(sl.value);
+          applyOptics();
+          const readout = sl.parentElement?.querySelector('.tabular');
+          if (readout) readout.textContent = sl.value + (k === 'blur' || k === 'wpBlur' || k === 'fontSize' ? 'px' : '%');
+          queueConfigSave({ optics: { [k]: getCfg().optics[k] } });
+        }
+      });
+
+      document.addEventListener('change', e => {
+        const up = e.target.closest('[data-wp-upload]');
+        if (!up || !up.files?.[0]) return;
+        const file = up.files[0];
+        const reader = new FileReader();
+        reader.onload = async () => {
+          const dataUrl = String(reader.result || '');
+          let accent = getCfg().optics.accent;
+          if (getCfg().optics.autoAccent) {
+            await new Promise(r => {
+              const im = new Image();
+              im.onload = () => { accent = extractAccentFromImg(im, getCfg().optics.polarity === 'light'); r(); };
+              im.onerror = r;
+              im.src = dataUrl;
+            });
+          }
+          try {
+            const res = await api('/api/wallpapers/upload', { method: 'POST', body: { filename: file.name, dataUrl } });
+            serverState = res.state;
+            if (getCfg().optics.autoAccent) {
+              serverState.config.optics.accent = accent;
+              await api('/api/config', { method: 'PUT', body: { optics: { accent } } });
+            }
+            applyOptics();
+            renderLook();
+            toast('壁纸已上传并保存');
+          } catch (err) {
+            toast('上传失败：' + err.message);
+          }
+        };
+        reader.readAsDataURL(file);
+        up.value = '';
+      });
+
+      // Specific Controls
+      const drawer = document.getElementById('quick-drawer');
+      const openDrawer = () => { drawer.classList.remove('hidden'); renderLook(); };
+      const closeDrawer = () => drawer.classList.add('hidden');
+      document.getElementById('btn-rail-look').addEventListener('click', openDrawer);
+      document.getElementById('btn-mob-look').addEventListener('click', openDrawer);
+      document.getElementById('btn-chat-look').addEventListener('click', openDrawer);
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('quick-drawer-bg').addEventListener('click', closeDrawer);
+
+      document.getElementById('btn-reset-optics').addEventListener('click', async () => {
+        const def = { preset:'liquid', layout:'islands', polarity:'dark', scheme:'slate', wpId:'obsidian', customWpFile:'', autoAccent:true, accent:'#74a9f7', blur:22, alpha:42, rim:44, sat:185, grain:3, scrim:28, wpBlur:0, fontSize:14.5 };
+        try {
+          const res = await api('/api/config', { method: 'PUT', body: { optics: def } });
+          serverState = res.state;
+          renderAll();
+          toast('已恢复默认外观');
+        } catch (err) { toast(err.message); }
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', async () => {
+        await bootstrap();
+        toast('已同步最新存档');
+      });
+      document.getElementById('btn-phone-sim').addEventListener('click', () => { ui.phoneSim = !ui.phoneSim; renderChat(); });
+      document.getElementById('btn-ooc').addEventListener('click', () => document.getElementById('ooc-bar').classList.toggle('hidden'));
+
+      document.getElementById('btn-copy-msg').addEventListener('click', () => {
+        const txt = document.getElementById('composer-input').value.trim() || (getChar().suggestions || [])[0] || '';
+        const ooc = document.getElementById('ooc-input').value.trim();
+        copyText(ooc ? `${txt}\n[OOC: ${ooc}]` : txt, '已复制，可粘贴到 Antigravity 对话框');
+      });
+
+      document.getElementById('btn-record-user').addEventListener('click', async () => {
+        const inp = document.getElementById('composer-input');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const ooc = document.getElementById('ooc-input').value.trim();
+        const combined = ooc ? `${txt}\n[OOC: ${ooc}]` : txt;
+        try {
+          const res = await api('/api/chat/turn', { method: 'POST', body: { charId: getChar().id, userText: combined } });
+          serverState = res.state;
+          inp.value = '';
+          renderChat();
+          const st = document.getElementById('chat-stream');
+          st.scrollTop = st.scrollHeight;
+          copyText(combined, '已写入存档并复制，可直接发给 Antigravity 续写');
+        } catch (err) { toast(err.message); }
+      });
+      document.getElementById('composer-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('btn-record-user').click();
+      });
+
+      document.getElementById('btn-render-stage').addEventListener('click', async () => {
+        try {
+          const res = await api('/api/stage/render', { method: 'POST', body: { charId: getChar().id } });
+          toast(`已生成舞台卡 (${Math.round(res.bytes / 1024)} KB)`);
+        } catch (err) { toast(err.message); }
+      });
+
+      document.getElementById('btn-roll-d20').addEventListener('click', async () => {
+        const [skill, modStr] = document.getElementById('dice-select').value.split('|');
+        try {
+          const res = await api('/api/dice/roll', { method: 'POST', body: { skill, mod: Number(modStr || 0), dc: 14 } });
+          const r = res.result;
+          document.getElementById('dice-out').textContent = r.summary;
+          const inp = document.getElementById('composer-input');
+          const clean = inp.value.replace(/^\[检定：[^\]]+\]\s*/, '');
+          inp.value = `[检定：${r.skill} ${r.total} ${r.verdict}] ` + clean;
+        } catch (err) { toast(err.message); }
+      });
+
+      document.getElementById('room-solo').addEventListener('click', () => { getCfg().roomMode = 'solo'; renderChars(); renderChat(); queueConfigSave({ roomMode: 'solo' }); });
+      document.getElementById('room-group').addEventListener('click', () => { getCfg().roomMode = 'group'; renderChars(); renderChat(); queueConfigSave({ roomMode: 'group' }); });
+      document.getElementById('group-policy').addEventListener('change', e => { getCfg().groupPolicy = e.target.value; queueConfigSave({ groupPolicy: e.target.value }); });
+      document.getElementById('btn-go-group').addEventListener('click', () => {
+        if ((getCfg().groupIds || []).length < 2) { toast('请至少选择 2 名角色'); return; }
+        ui.tab = 'chat'; renderNav();
+      });
+
+      document.getElementById('an-input').addEventListener('input', e => {
+        getCfg().authorsNote = e.target.value;
+        queueConfigSave({ authorsNote: e.target.value });
+      });
+
+      // Lore test & advanced
+      let loreTimer = null;
+      async function runLoreTest() {
+        try {
+          const res = await api('/api/lorebook/test', { method: 'POST', body: { inputText: document.getElementById('lore-test').value || '' } });
+          ui.loreTestMatch = res.match;
+        } catch {}
+      }
+      document.getElementById('lore-test').addEventListener('input', () => {
+        renderLore();
+        clearTimeout(loreTimer);
+        loreTimer = setTimeout(async () => { await runLoreTest(); renderLore(); }, 180);
+      });
+
+      async function saveLoreAdv() {
+        const adv = serverState.lorebook.advanced;
+        try {
+          const res = await api('/api/lorebook', { method: 'PUT', body: { advanced: adv } });
+          serverState = res.state;
+          await runLoreTest();
+          renderLore();
+        } catch (err) { toast(err.message); }
+      }
+      document.getElementById('adv-d').addEventListener('input', e => { serverState.lorebook.advanced.depth = Number(e.target.value); renderLore(); });
+      document.getElementById('adv-d').addEventListener('change', saveLoreAdv);
+      document.getElementById('adv-b').addEventListener('input', e => { serverState.lorebook.advanced.budget = Number(e.target.value); renderLore(); });
+      document.getElementById('adv-b').addEventListener('change', saveLoreAdv);
+      document.getElementById('adv-rec').addEventListener('click', () => { serverState.lorebook.advanced.recursive = !serverState.lorebook.advanced.recursive; saveLoreAdv(); });
+
+      document.getElementById('btn-mem-add').addEventListener('click', async () => {
+        const i = document.getElementById('mem-input');
+        const txt = i.value.trim();
+        if (!txt) return;
+        try {
+          const res = await api('/api/memories', { method: 'POST', body: { text: txt, pin: true } });
+          serverState = res.state;
+          i.value = '';
+          renderLore();
+        } catch (err) { toast(err.message); }
+      });
+
+      document.getElementById('btn-br-checkout').addEventListener('click', async () => {
+        if (!ui.selBrId) return;
+        try {
+          const res = await api('/api/branches/checkout', { method: 'POST', body: { branchId: ui.selBrId } });
+          serverState = res.state;
+          renderAll({ skipOptics: true });
+          toast('已回档至所选节点');
+        } catch (err) { toast(err.message); }
+      });
+      document.getElementById('btn-br-fork').addEventListener('click', async () => {
+        try {
+          const res = await api('/api/branches/fork', { method: 'POST', body: { fromBranchId: ui.selBrId } });
+          serverState = res.state;
+          ui.selBrId = res.node.id;
+          renderAll({ skipOptics: true });
+          toast(`已创建分支 ${res.node.br}`);
+        } catch (err) { toast(err.message); }
+      });
+
+      // Import / New Character Modal
+      const impModal = document.getElementById('import-modal');
+      function setImpTab(m) {
+        const isF = m === 'file';
+        document.getElementById('imp-panel-file').classList.toggle('hidden', !isF);
+        document.getElementById('imp-panel-new').classList.toggle('hidden', isF);
+        document.getElementById('imp-tab-file').className = 'pill-btn m-ctl ' + (isF ? 'btn-accent' : 'fg-muted');
+        document.getElementById('imp-tab-new').className = 'pill-btn m-ctl ' + (!isF ? 'btn-accent' : 'fg-muted');
+      }
+      document.getElementById('btn-open-import').addEventListener('click', () => { impModal.classList.remove('hidden'); setImpTab('file'); });
+      document.getElementById('btn-close-import').addEventListener('click', () => impModal.classList.add('hidden'));
+      document.getElementById('import-bg').addEventListener('click', () => impModal.classList.add('hidden'));
+      document.getElementById('imp-tab-file').addEventListener('click', () => setImpTab('file'));
+      document.getElementById('imp-tab-new').addEventListener('click', () => setImpTab('new'));
+
+      document.getElementById('st-file').addEventListener('change', async e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          ui.pendingImport = { filename: f.name, fileBase64: String(reader.result || '') };
+          document.getElementById('st-preview').classList.remove('hidden');
+          const th = document.getElementById('st-thumb');
+          if (!f.name.toLowerCase().endsWith('.json')) {
+            th.src = ui.pendingImport.fileBase64;
+            th.classList.remove('hidden');
+          } else {
+            th.classList.add('hidden');
+          }
+          document.getElementById('st-name').textContent = f.name;
+          document.getElementById('st-spec').textContent = `${Math.round(f.size / 1024)} KB`;
+          document.getElementById('st-desc').textContent = '点击确认导入后将由本地引擎解析并保存。';
+          document.getElementById('st-book').textContent = '';
+        };
+        reader.readAsDataURL(f);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-imp-ok').addEventListener('click', async () => {
+        if (!ui.pendingImport) return;
+        try {
+          const res = await api('/api/cards/import', { method: 'POST', body: ui.pendingImport });
+          serverState = res.state;
+          ui.pendingImport = null;
+          document.getElementById('st-preview').classList.add('hidden');
+          impModal.classList.add('hidden');
+          renderAll();
+          toast(`已导入 ${res.card.name}${res.importedLoreCount ? `（含 ${res.importedLoreCount} 条世界书）` : ''}`);
+        } catch (err) { toast('导入失败：' + err.message); }
+      });
+
+      document.getElementById('btn-new-ok').addEventListener('click', async () => {
+        const name = document.getElementById('new-c-name').value.trim();
+        const role = document.getElementById('new-c-role').value.trim();
+        const bio = document.getElementById('new-c-bio').value.trim();
+        if (!name || !bio) { toast('请填写名称与设定'); return; }
+        try {
+          const res = await api('/api/cards', { method: 'POST', body: { name, role, bio } });
+          serverState = res.state;
+          document.getElementById('new-c-name').value = '';
+          document.getElementById('new-c-role').value = '';
+          document.getElementById('new-c-bio').value = '';
+          impModal.classList.add('hidden');
+          renderAll();
+          toast(`已保存角色 ${res.card.name}`);
+        } catch (err) { toast(err.message); }
+      });
+
+      // Lore Modal
+      const loreModal = document.getElementById('lore-modal');
+      function setLmType(t) {
+        ui.lmType = t;
+        const kw = t === 'keyword';
+        document.getElementById('lm-kws').classList.toggle('hidden', !kw);
+        document.getElementById('lm-kw-btn').className = 'pill-btn m-ctl ' + (kw ? 'btn-accent' : 'fg-muted');
+        document.getElementById('lm-al-btn').className = 'pill-btn m-ctl ' + (!kw ? 'btn-accent' : 'fg-muted');
+      }
+      function openLoreModal(it = null) {
+        ui.editingLoreId = it ? it.id : null;
+        document.getElementById('lm-head').textContent = it ? '编辑条目' : '新增条目';
+        document.getElementById('lm-title').value = it ? it.title : '';
+        document.getElementById('lm-kws').value = it ? (it.kws || []).join(', ') : '';
+        document.getElementById('lm-body').value = it ? it.body : '';
+        document.getElementById('btn-lm-del').classList.toggle('hidden', !it);
+        setLmType(it ? it.type : 'keyword');
+        loreModal.classList.remove('hidden');
+      }
+      document.getElementById('btn-add-lore').addEventListener('click', () => openLoreModal(null));
+      document.getElementById('btn-close-lore').addEventListener('click', () => loreModal.classList.add('hidden'));
+      document.getElementById('lore-bg').addEventListener('click', () => loreModal.classList.add('hidden'));
+      document.getElementById('lm-kw-btn').addEventListener('click', () => setLmType('keyword'));
+      document.getElementById('lm-al-btn').addEventListener('click', () => setLmType('always'));
+
+      document.getElementById('btn-lm-save').addEventListener('click', async () => {
+        try {
+          const res = await api('/api/lorebook/entry', {
+            method: 'POST',
+            body: {
+              id: ui.editingLoreId,
+              title: document.getElementById('lm-title').value,
+              type: ui.lmType,
+              kws: document.getElementById('lm-kws').value,
+              body: document.getElementById('lm-body').value,
+            },
+          });
+          serverState = res.state;
+          loreModal.classList.add('hidden');
+          await runLoreTest();
+          renderLore();
+          toast('世界书已保存');
+        } catch (err) { toast(err.message); }
+      });
+
+      document.getElementById('btn-lm-del').addEventListener('click', async () => {
+        if (!ui.editingLoreId) return;
+        try {
+          const res = await api(`/api/lorebook/entry/${encodeURIComponent(ui.editingLoreId)}`, { method: 'DELETE' });
+          serverState = res.state;
+          loreModal.classList.add('hidden');
+          await runLoreTest();
+          renderLore();
+          toast('已删除条目');
+        } catch (err) { toast(err.message); }
+      });
+
+      // Persona Modal
+      const pModal = document.getElementById('persona-modal');
+      document.getElementById('btn-add-persona').addEventListener('click', () => pModal.classList.remove('hidden'));
+      document.getElementById('btn-close-persona').addEventListener('click', () => pModal.classList.add('hidden'));
+      document.getElementById('persona-bg').addEventListener('click', () => pModal.classList.add('hidden'));
+      document.getElementById('btn-pm-save').addEventListener('click', async () => {
+        const name = document.getElementById('pm-name').value.trim();
+        const desc = document.getElementById('pm-desc').value.trim();
+        if (!name) { toast('请填写身份名称'); return; }
+        try {
+          const res = await api('/api/personas', { method: 'POST', body: { name, desc } });
+          await api('/api/config', { method: 'PUT', body: { personaId: res.persona.id } });
+          await bootstrap();
+          document.getElementById('pm-name').value = '';
+          document.getElementById('pm-desc').value = '';
+          pModal.classList.add('hidden');
+          toast(`已切换身份为 ${name}`);
+        } catch (err) { toast(err.message); }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeDrawer();
+          impModal.classList.add('hidden');
+          loreModal.classList.add('hidden');
+          pModal.classList.add('hidden');
+        }
+      });
+
+      async function bootstrap() {
+        const res = await api('/api/state');
+        serverState = res.data;
+        await runLoreTest();
+        renderAll();
+      }
+
+      bootstrap().catch(err => toast('连接服务失败：' + err.message));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "agy-tavern",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local & Remote Agents AI roleplay tavern workbench for Google Antigravity.",
+  "bin": {
+    "agy-tavern": "./bin/agy-tavern.mjs"
+  },
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "install:local": "node scripts/install-local.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

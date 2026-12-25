@@ -1,0 +1,12 @@
+{
+  "name": "agy-tavern",
+  "displayName": "AGY Tavern",
+  "version": "0.1.0",
+  "description": "Lightweight roleplay tavern engine and Liquid Glass control surface for Antigravity Remote Agents and Desktop.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开酒馆配置面板并列出当前角色卡",
+    "以周砚的角色设定继续当前对话",
+    "导入一张 SillyTavern 角色卡并检查附带世界书"
+  ]
+}

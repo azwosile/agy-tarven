@@ -1,0 +1,9 @@
+{
+  "install": "node -v",
+  "terminals": [
+    {
+      "name": "Tavern UI",
+      "command": "node scripts/serve.mjs --port 3721"
+    }
+  ]
+}

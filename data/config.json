@@ -1,0 +1,42 @@
+{
+  "version": "0.1.0",
+  "activeCharId": "zhouyan",
+  "roomMode": "solo",
+  "groupIds": [
+    "zhouyan",
+    "chengshu"
+  ],
+  "groupPolicy": "auto",
+  "playMode": "text",
+  "personaId": "p2",
+  "styleId": "realist",
+  "replyLen": "medium",
+  "pov": "second",
+  "authorsNote": "保持平实克制的口语节奏，避免过度修辞，按日常细节自然推进。",
+  "autoGitCommit": true,
+  "fmt": {
+    "quoteColor": true,
+    "italicAction": true,
+    "foldThink": true,
+    "noGodmod": true,
+    "keepVoice": true
+  },
+  "optics": {
+    "preset": "liquid",
+    "layout": "islands",
+    "polarity": "dark",
+    "scheme": "slate",
+    "wpId": "obsidian",
+    "customWpFile": "",
+    "autoAccent": true,
+    "accent": "#74a9f7",
+    "blur": 22,
+    "alpha": 42,
+    "rim": 44,
+    "sat": 185,
+    "grain": 3,
+    "scrim": 28,
+    "wpBlur": 0,
+    "fontSize": 14.5
+  }
+}
